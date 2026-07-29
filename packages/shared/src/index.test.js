@@ -2,12 +2,17 @@ import { describe, expect, it } from 'vitest';
 
 import {
   CAPABILITIES,
+  CAPABILITY_VALUES,
   CURRENCIES,
+  ROLE_CAPABILITIES,
+  ROLE_VALUES,
   ROLES,
   apiErrorSchema,
   apiSuccessSchema,
+  getCapabilitiesForRole,
   hasCapability,
   isValidRole,
+  roleHasCapability,
 } from './index.js';
 
 describe('shared constants and schemas', () => {
@@ -15,12 +20,17 @@ describe('shared constants and schemas', () => {
     expect(ROLES.SCHOOL_ADMIN).toBe('school_admin');
     expect(CAPABILITIES.PAYMENT_VOID).toBe('payment:void');
     expect(CURRENCIES.SSP).toBe('SSP');
+    expect(new Set(ROLE_VALUES).size).toBe(ROLE_VALUES.length);
+    expect(new Set(CAPABILITY_VALUES).size).toBe(CAPABILITY_VALUES.length);
   });
 
   it('validates role and capability helpers', () => {
     expect(isValidRole('registrar')).toBe(true);
     expect(isValidRole('data_clerk')).toBe(false);
     expect(hasCapability(['student:create'], 'student:create')).toBe(true);
+    expect(ROLE_CAPABILITIES[ROLES.SUPER_ADMIN]).toEqual(CAPABILITY_VALUES);
+    expect(getCapabilitiesForRole(ROLES.SCHOOL_ADMIN)).toContain(CAPABILITIES.USER_CREATE);
+    expect(roleHasCapability(ROLES.TEACHER, CAPABILITIES.PAYMENT_RECORD)).toBe(false);
   });
 
   it('validates response envelopes', () => {

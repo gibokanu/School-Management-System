@@ -1,4 +1,9 @@
+import { useAuth } from '../app/auth-context.jsx';
+import { Button } from './Button.jsx';
+
 export function Header() {
+  const { user, logout } = useAuth();
+
   return (
     <header className="header">
       <a className="skip-link" href="#main-content">
@@ -9,7 +14,10 @@ export function Header() {
         <h1>Secondary School Management System</h1>
       </div>
       <div className="header__meta" aria-label="Current academic context">
-        2026 / Term 1
+        {user?.fullName ?? 'Session'}
+        <Button type="button" variant="secondary" onClick={logout}>
+          Logout
+        </Button>
       </div>
     </header>
   );

@@ -1,13 +1,22 @@
-import { useAuth } from '../app/auth.js';
-import { LoginPage } from '../routes/LoginPage.jsx';
+import { Navigate, useLocation } from 'react-router';
 
-export function ProtectedRoute({ children }) {
-  const { isAuthenticated } = useAuth();
+import { useAuth } from '../app/auth-context.jsx';
+import { LoadingPage } from './LoadingPage.jsx';
 
-  if (!isAuthenticated) {
-    window.history.replaceState({}, '', '/login');
-    return <LoginPage />;
+export function ProtectedRoute({ children, capability }) {
+  const location = useLocation();
+  const { isAuthenticated, status, user } = useAuth();
+
+  if (status === 'loading') {
+    return <LoadingPage message="Restoring session" />;
   }
+
+  if (!isAuthenticated) return <Navigate replace to="/login" state={{ from: location }} />;
+  if (user?.mustChangePassword && location.pathname !== '/change-password') {
+    return <Navigate replace to="/change-password" />;
+  }
+  if (capability && !user?.capabilities?.includes(capability))
+    return <Navigate replace to="/unauthorized" />;
 
   return children;
 }

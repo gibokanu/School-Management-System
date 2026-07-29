@@ -7,8 +7,11 @@ const auditLogSchema = new mongoose.Schema(
     action: { type: String, required: true, index: true },
     entityType: { type: String, required: true },
     entityId: { type: mongoose.Schema.Types.ObjectId },
+    before: { type: mongoose.Schema.Types.Mixed },
+    after: { type: mongoose.Schema.Types.Mixed },
     summary: { type: mongoose.Schema.Types.Mixed },
     reason: { type: String },
+    requestId: { type: String },
     ipAddress: { type: String },
     userAgent: { type: String },
   },
@@ -16,5 +19,7 @@ const auditLogSchema = new mongoose.Schema(
 );
 
 auditLogSchema.index({ schoolId: 1, action: 1, createdAt: -1 });
+auditLogSchema.index({ actorId: 1, createdAt: -1 });
+auditLogSchema.index({ action: 1, createdAt: -1 });
 
 export const AuditLog = mongoose.model('AuditLog', auditLogSchema);

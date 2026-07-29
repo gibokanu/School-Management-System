@@ -2,46 +2,70 @@
 
 ## Milestone
 
-Milestone 1 - Project Foundation Only
+Milestone 2 - Authentication, Sessions, Users, RBAC, and Auth Auditing
 
 ## Completed Items
 
-- npm workspaces monorepo structure.
-- React/Vite frontend foundation with a lightweight local routing placeholder, protected route, AppShell, sidebar, header, loading state, error boundary, API client, environment validation, design tokens, and accessible UI primitives.
-- Express API foundation with health/readiness endpoints, MongoDB configuration, response helpers, error helpers, request ID, request logging, security middleware, auth/RBAC foundations, audit service foundation, and graceful shutdown.
-- Initial architecture models: School, User, RefreshToken, AuditLog.
-- Shared package constants and schemas for roles, capabilities, currencies, statuses, validation helpers, and API response envelopes.
-- Domain module placeholder folders with README files only.
-- Required frontend and backend tests.
-- Environment example files.
+- React Router replaced the Milestone 1 temporary local router.
+- React Router 7 was replaced with `react-router@8.3.0` to resolve the high-severity npm audit blocker without an exception.
+- Backend auth routes implemented for login, refresh, logout, logout-all, me, and change-password.
+- Refresh tokens are hashed, revocable, rotated, family-tracked, and expiry-indexed.
+- User-management foundation routes implemented with soft status controls.
+- Canonical role-capability mapping added to `packages/shared`.
+- RBAC authorization middleware records denied authorization attempts.
+- Auth and user-management audit actions implemented with redaction.
+- Secure one-time super-admin bootstrap script added.
+- Frontend AuthProvider, login form, session restoration, protected routes, unauthorized route, logout, logout-all, and forced-password-change flow added.
+- API client sends credentials, attaches access tokens, coordinates a single refresh request, retries once, and clears session on refresh failure.
+- Environment examples expanded for token, cookie, password, and bootstrap settings.
+- MongoDB indexes updated for School, User, RefreshToken, and AuditLog.
 
-## Deferred Items
+## Routing Migration
 
-- All business modules and business routes.
-- Real authentication controllers.
-- Real dashboards and school workflows.
-- PDF/Excel generation.
-- Deployment.
+- Removed `react-router-dom`.
+- Installed `react-router@8.3.0`.
+- Migrated imports from `react-router-dom` to `react-router`.
+- No imports from `react-router/dom` are required for this declarative Vite app because `BrowserRouter`, `Routes`, `Route`, `Navigate`, `Outlet`, `Link`, `useLocation`, and `useNavigate` are exported by `react-router`.
+- No React Router framework mode, RSC APIs, or unstable APIs are used.
 
-## Test Results
+## Dependency Compatibility
 
-- `npm run lint`: passed across API, web, and shared workspaces.
+- Previous routing stack: `react-router-dom@7.18.2` with `react-router@7.18.2`.
+- New routing stack: `react-router@8.3.0`.
+- Previous React baseline: `react@18.3.1`, `react-dom@18.3.1`.
+- New React baseline: `react@19.2.8`, `react-dom@19.2.8`.
+- Node baseline updated from `>=22.0.0` to `>=22.22.0`.
+
+## Database Indexes
+
+- `School`: unique normalized code; status/code lookup.
+- `User`: unique normalized email; school-role-status; school-status.
+- `RefreshToken`: unique token identifier; token hash; token family; active user sessions; TTL expiry cleanup.
+- `AuditLog`: school/action/date; actor/date; action/date.
+
+## Quality Gate Results
+
+- `npx prettier --check . --ignore-path .gitignore`: passed.
+- `npm run lint`: passed with zero errors.
 - `npm run test`: passed across API, web, and shared workspaces.
-- API tests required permission to open Supertest's temporary local HTTP listener in this sandbox.
+- `npm run build`: passed across API, web, and shared workspaces.
+- API tests required permission to open Supertest local listeners and run MongoDB Memory Server.
+- API development and test start/import checks passed.
 - `npm audit --omit=dev --audit-level=high`: passed with 0 vulnerabilities.
 - `npm audit --audit-level=high`: passed with 0 vulnerabilities.
 
-## Build Results
+## Security Notes
 
-- `npm run build`: passed across API, web, and shared workspaces.
-- API build is an import smoke check using test-mode environment defaults.
-- Web production build completed with Vite.
+- Passwords, password hashes, access tokens, refresh tokens, and token hashes are redacted from audit summaries.
+- Access tokens are not stored in localStorage.
+- Refresh tokens are stored in HTTP-only cookies for browser use and as SHA-256 hashes in MongoDB.
+- Cookie-backed auth mutation routes use credentialed CORS, SameSite cookies, and a production origin check.
+- No public signup endpoint exists.
 
-## Known Issues
+## Scope Guard
 
-- No business modules, business controllers, or business routes have been implemented.
-- React Router was intentionally not added because the available audited ranges were conflicting at scaffold time. The frontend uses a small local routing placeholder for Milestone 1 only.
+No academic years, terms, classes, streams, subjects, student admissions, guardians, attendance, fees, payments, assessments, marks, report cards, promotion, PDF/Excel exports, email delivery, MFA, social login, phone login, deployment, or real dashboards were implemented.
 
 ## Next Task
 
-Implement authentication end to end while preserving the foundation boundaries and shared role/capability constants.
+Begin Milestone 3 with school setup and academic configuration foundations.

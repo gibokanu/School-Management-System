@@ -1,27 +1,77 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Navigate, useLocation, useNavigate } from 'react-router';
+import { z } from 'zod';
 
+import { useAuth } from '../app/auth-context.jsx';
 import { Button } from '../components/Button.jsx';
 import { FormField } from '../components/FormField.jsx';
 
+const loginSchema = z.object({
+  email: z.string().email('Enter a valid email address.'),
+  password: z.string().min(1, 'Password is required.'),
+});
+
 export function LoginPage() {
-  const { register, handleSubmit } = useForm();
+  const { isAuthenticated, login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [error, setError] = useState(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: zodResolver(loginSchema) });
+
+  if (isAuthenticated) return <Navigate replace to="/" />;
+
+  const onSubmit = async (values) => {
+    setError(null);
+    try {
+      const session = await login(values);
+      navigate(
+        session.user.mustChangePassword
+          ? '/change-password'
+          : (location.state?.from?.pathname ?? '/'),
+        {
+          replace: true,
+        },
+      );
+    } catch {
+      setError('Invalid email or password.');
+    }
+  };
 
   return (
     <main className="centered-page">
       <section className="auth-card" aria-labelledby="login-title">
         <p className="eyebrow">School administration portal</p>
         <h1 id="login-title">Sign in</h1>
-        <p>Login integration will be implemented in the authentication milestone.</p>
-        <form onSubmit={handleSubmit(() => undefined)}>
-          <FormField id="email" label="Email or phone" autoComplete="username" {...register('email')} />
+        {error ? (
+          <p role="alert" className="form-field__error">
+            {error}
+          </p>
+        ) : null}
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <FormField
+            id="email"
+            label="Email"
+            autoComplete="username"
+            error={errors.email?.message}
+            {...register('email')}
+          />
           <FormField
             id="password"
             label="Password"
             type="password"
             autoComplete="current-password"
+            error={errors.password?.message}
             {...register('password')}
           />
-          <Button type="submit">Sign in placeholder</Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Signing in' : 'Sign in'}
+          </Button>
         </form>
       </section>
     </main>

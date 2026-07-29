@@ -1,0 +1,73 @@
+import { ROLES, getCapabilitiesForRole } from '@ssms/shared';
+import { z } from 'zod';
+
+import { connectMongo, disconnectMongo } from '../db/mongoose.js';
+import { School } from '../models/School.js';
+import { User } from '../models/User.js';
+import { AUDIT_ACTIONS, recordAuditEvent } from '../services/audit.service.js';
+import { normalizeEmail } from '../services/user.service.js';
+import { assertStrongPassword, hashPassword } from '../utils/password.js';
+
+const bootstrapSchema = z.object({
+  BOOTSTRAP_SCHOOL_NAME: z.string().min(2),
+  BOOTSTRAP_SCHOOL_CODE: z.string().min(2),
+  BOOTSTRAP_ADMIN_NAME: z.string().min(2),
+  BOOTSTRAP_ADMIN_EMAIL: z.string().email(),
+  BOOTSTRAP_ADMIN_PASSWORD: z.string().min(1),
+});
+
+export async function seedSuperAdmin(source = process.env) {
+  const values = bootstrapSchema.parse(source);
+  assertStrongPassword(values.BOOTSTRAP_ADMIN_PASSWORD);
+
+  const school = await School.findOneAndUpdate(
+    { normalizedCode: values.BOOTSTRAP_SCHOOL_CODE.trim().toUpperCase() },
+    {
+      $setOnInsert: {
+        name: values.BOOTSTRAP_SCHOOL_NAME,
+        code: values.BOOTSTRAP_SCHOOL_CODE,
+        normalizedCode: values.BOOTSTRAP_SCHOOL_CODE.trim().toUpperCase(),
+      },
+    },
+    { new: true, upsert: true },
+  );
+
+  const normalizedEmail = normalizeEmail(values.BOOTSTRAP_ADMIN_EMAIL);
+  let admin = await User.findOne({ normalizedEmail });
+  let created = false;
+  if (!admin) {
+    admin = await User.create({
+      schoolId: school._id,
+      fullName: values.BOOTSTRAP_ADMIN_NAME,
+      email: normalizedEmail,
+      role: ROLES.SUPER_ADMIN,
+      capabilities: getCapabilitiesForRole(ROLES.SUPER_ADMIN),
+      passwordHash: await hashPassword(values.BOOTSTRAP_ADMIN_PASSWORD),
+      mustChangePassword: true,
+    });
+    created = true;
+    await recordAuditEvent({
+      schoolId: school._id,
+      actorId: admin._id,
+      action: AUDIT_ACTIONS.BOOTSTRAP_ADMIN_CREATED,
+      entityType: 'User',
+      entityId: admin._id,
+      after: { email: admin.email, role: admin.role, schoolCode: school.code },
+    });
+  }
+
+  return { schoolCode: school.code, adminEmail: admin.email, created };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  try {
+    await connectMongo();
+    const result = await seedSuperAdmin();
+    console.log(
+      `Bootstrap complete. schoolCode=${result.schoolCode} adminEmail=${result.adminEmail} created=${result.created}`,
+    );
+    console.log('Remove BOOTSTRAP_* environment variables after confirming administrator access.');
+  } finally {
+    await disconnectMongo();
+  }
+}

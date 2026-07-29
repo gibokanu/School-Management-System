@@ -1,6 +1,6 @@
 # Secondary School Management System
 
-MVP 1 foundation for a South Sudan secondary school management system. This repository currently contains only the technical foundation requested for Milestone 1.
+MVP 1 foundation for a South Sudan secondary school management system.
 
 ## Frozen Implementation Baseline
 
@@ -12,83 +12,122 @@ Do not modify the frozen planning documents.
 
 ## Architecture Summary
 
-- `apps/web`: React + Vite frontend foundation.
-- `apps/api`: Express + Mongoose API foundation.
-- `packages/shared`: Shared roles, capabilities, currencies, statuses, validation helpers, and API response schemas.
-- `docs`: Implementation status and planning artifacts.
-- `scripts`: Reserved for developer utilities.
+- `apps/web`: React 19 + Vite frontend with React Router 8, session context, protected routes, login, logout, forced password change, and placeholder dashboard.
+- `apps/api`: Express + Mongoose API with authentication, refresh-token rotation, user-management foundation, RBAC middleware, auth auditing, and health/readiness routes.
+- `packages/shared`: Canonical roles, capabilities, role-capability mapping, validation helpers, and response envelope schemas.
+- `docs`: Implementation status.
 
-## Folder Structure
+## Authentication Architecture
 
-```text
-apps/
-  web/
-  api/
-packages/
-  shared/
-docs/
-scripts/
-```
+- Email/password login only. Phone numbers may be stored but are not login identifiers.
+- Access tokens are short-lived JWTs and are held in frontend memory only.
+- Refresh tokens are random opaque values stored as SHA-256 hashes in MongoDB and delivered to browsers through an HTTP-only cookie.
+- Refresh rotates tokens on every successful use. Reuse of a revoked/replaced token revokes the token family and records `TOKEN_REUSE_DETECTED`.
+- Logout revokes the current refresh token. Logout-all revokes all active refresh tokens for the user.
+- Password change requires the current password, enforces strength rules, prevents reuse, and revokes existing sessions.
+- Cookie-backed auth mutation routes use credentialed CORS restricted to `CLIENT_URL`, SameSite cookies, and a production origin check.
 
-## Local Setup
+## RBAC Model
 
-```bash
-npm install
-cp apps/api/.env.example apps/api/.env
-cp apps/web/.env.example apps/web/.env
-npm run dev
-```
+Roles are defined in `packages/shared`:
 
-Use real secrets only in local `.env` files. Do not commit secrets.
+`super_admin`, `school_admin`, `headteacher`, `registrar`, `bursar_cashier`, `academic_admin`, `teacher`, `class_teacher`.
 
-## Environment Variables
+Capabilities include:
 
-### API
+`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `student:create`, `student:update`, `attendance:record`, `payment:record`, `payment:void`, `result:submit`, `result:approve`, `result:reopen`, `report-card:generate`, `promotion:commit`, `audit-log:view`.
 
-- `NODE_ENV`: `development`, `test`, or `production`.
-- `PORT`: API port, for example `4000`.
-- `MONGODB_URI`: MongoDB connection string.
-- `JWT_ACCESS_SECRET`: JWT access-token secret.
-- `JWT_REFRESH_SECRET`: JWT refresh-token secret.
-- `CLIENT_URL`: allowed frontend origin for CORS.
-- `RATE_LIMIT_WINDOW_MS`: rate-limit window in milliseconds.
-- `RATE_LIMIT_MAX`: maximum requests per window.
-- `DEFAULT_CURRENCY`: `SSP` or `USD`.
+Backend middleware is the enforcement source. Frontend visibility is usability only.
 
-### Web
+## API Routes
 
-- `VITE_API_URL`: API base URL, for example `http://localhost:4000/api/v1`.
+Auth:
 
-## Commands
+- `POST /api/v1/auth/login`
+- `POST /api/v1/auth/refresh`
+- `POST /api/v1/auth/logout`
+- `POST /api/v1/auth/logout-all`
+- `GET /api/v1/auth/me`
+- `PATCH /api/v1/auth/change-password`
 
-```bash
-npm run dev
-npm run dev:web
-npm run dev:api
-npm run lint
-npm run test
-npm run test:web
-npm run test:api
-npm run build
-npm run build:web
-npm run audit:prod
-```
+Users:
 
-## API Foundation Routes
+- `GET /api/v1/users`
+- `GET /api/v1/users/:id`
+- `POST /api/v1/users`
+- `PATCH /api/v1/users/:id`
+- `POST /api/v1/users/:id/disable`
+- `POST /api/v1/users/:id/enable`
+- `POST /api/v1/users/:id/reset-password`
+
+Health:
 
 - `GET /api/v1/health`
 - `GET /api/v1/readiness`
 
-Both routes return the standard API response envelope.
+## Super Admin Bootstrap
 
-## Current Implementation Status
+Set temporary bootstrap variables, then run:
 
-Milestone 1 is foundation-only. It includes workspace setup, shared constants, frontend shell, backend bootstrap, health/readiness endpoints, auth/RBAC middleware foundations, audit service foundation, architecture models, tests, linting, and build configuration.
+```bash
+npm run seed:super-admin --workspace apps/api
+```
 
-## Milestone 1 Scope Exclusions
+Required variables:
 
-No business modules were implemented. Excluded from this milestone: school setup screens, academic years, terms, classes, streams, subjects, student admissions, guardians, staff management, attendance, fee structures, payments, receipts, assessments, marks, result workflow, report cards, promotion, real dashboards, PDF/Excel generation, and deployment.
+- `BOOTSTRAP_SCHOOL_NAME`
+- `BOOTSTRAP_SCHOOL_CODE`
+- `BOOTSTRAP_ADMIN_NAME`
+- `BOOTSTRAP_ADMIN_EMAIL`
+- `BOOTSTRAP_ADMIN_PASSWORD`
 
-## Next Recommended Milestone
+Remove all `BOOTSTRAP_*` variables after confirming administrator access.
 
-Milestone 2 should implement authentication end to end: login API, refresh-token/session persistence, protected frontend auth state, logout, and role/capability checks using the shared constants.
+## Environment Variables
+
+API:
+
+- `NODE_ENV`
+- `PORT`
+- `MONGODB_URI`
+- `JWT_ACCESS_SECRET`
+- `JWT_REFRESH_SECRET`
+- `JWT_ACCESS_TTL`
+- `JWT_REFRESH_TTL`
+- `COOKIE_NAME`
+- `COOKIE_SECURE`
+- `COOKIE_SAME_SITE`
+- `PASSWORD_MIN_LENGTH`
+- `CLIENT_URL`
+- `RATE_LIMIT_WINDOW_MS`
+- `RATE_LIMIT_MAX`
+- `DEFAULT_CURRENCY`
+
+Web:
+
+- `VITE_API_URL`
+
+## Commands
+
+```bash
+npm install
+npm run lint
+npm run test
+npm run build
+npm run audit:prod
+```
+
+## Routing Dependency
+
+Milestone 2 originally used React Router 7, but npm audit reported a high-severity advisory for the available React Router 7 range. The frontend now uses `react-router@8.3.0` in declarative routing mode. Because React Router 8 requires Node `>=22.22.0` and React/React DOM `>=19.2.7`, the web app uses React and React DOM `19.2.8`.
+
+## Current Limitations
+
+- No public registration.
+- No email delivery or password-reset email.
+- No MFA, social login, phone login, or deployment.
+- School academic setup, students, guardians, attendance, fees, assessments, report cards, promotion, PDF/Excel exports, and real dashboards remain excluded.
+
+## Security Status
+
+Production and full npm audits pass with zero high or critical vulnerabilities.

@@ -8,11 +8,13 @@
     "start": "node src/server.js",
     "lint": "eslint .",
     "test": "vitest run",
-    "build": "NODE_ENV=test node -e \"import('./src/app.js').then(() => console.log('api build check passed'))\""
+    "build": "NODE_ENV=test node -e \"import('./src/app.js').then(() => console.log('api build check passed'))\"",
+    "seed:super-admin": "node src/scripts/seed-super-admin.js"
   },
   "dependencies": {
     "@ssms/shared": "file:../../packages/shared",
     "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
@@ -27,6 +29,7 @@
     "@eslint/js": "^10.0.1",
     "eslint": "^10.0.1",
     "globals": "^15.9.0",
+    "mongodb-memory-server": "^10.3.0",
     "supertest": "^7.0.0",
     "vitest": "^4.1.10"
   }

@@ -1,4 +1,5 @@
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
@@ -8,7 +9,9 @@ import { errorHandler } from './middleware/error-handler.js';
 import { notFoundHandler } from './middleware/not-found.js';
 import { requestId } from './middleware/request-id.js';
 import { requestLogger } from './middleware/request-logger.js';
+import { authRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
+import { usersRouter } from './routes/users.routes.js';
 
 export function createApp() {
   const app = express();
@@ -16,7 +19,8 @@ export function createApp() {
   app.use(requestId);
   app.use(requestLogger);
   app.use(helmet());
-  app.use(cors({ origin: env.CLIENT_URL }));
+  app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+  app.use(cookieParser());
   app.use(express.json());
   app.use(
     rateLimit({
@@ -28,6 +32,8 @@ export function createApp() {
   );
 
   app.use('/api/v1', healthRouter);
+  app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/users', usersRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);
 
