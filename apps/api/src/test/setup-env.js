@@ -1,0 +1,9 @@
+process.env.NODE_ENV = 'test';
+process.env.PORT = '4000';
+process.env.MONGODB_URI = 'mongodb://localhost:27017/ssms-test';
+process.env.JWT_ACCESS_SECRET = 'test-access-secret-value';
+process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-value';
+process.env.CLIENT_URL = 'http://localhost:5173';
+process.env.RATE_LIMIT_WINDOW_MS = '900000';
+process.env.RATE_LIMIT_MAX = '1000';
+process.env.DEFAULT_CURRENCY = 'SSP';
