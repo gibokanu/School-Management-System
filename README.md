@@ -13,7 +13,7 @@ Do not modify the frozen planning documents.
 ## Architecture Summary
 
 - `apps/web`: React 19 + Vite frontend with React Router 8, session context, protected routes, login, logout, forced password change, and placeholder dashboard.
-- `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, people records, RBAC middleware, audit logging, and health/readiness routes.
+- `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, people records, attendance management, RBAC middleware, audit logging, and health/readiness routes.
 - `packages/shared`: Canonical roles, capabilities, role-capability mapping, validation helpers, and response envelope schemas.
 - `docs`: Implementation status.
 
@@ -35,7 +35,7 @@ Roles are defined in `packages/shared`:
 
 Capabilities include:
 
-`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:read`, `student:create`, `student:update`, `student:archive`, `attendance:record`, `payment:record`, `payment:void`, `result:submit`, `result:approve`, `result:reopen`, `report-card:generate`, `promotion:commit`, `audit-log:view`.
+`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:read`, `student:create`, `student:update`, `student:archive`, `attendance:read`, `attendance:record`, `attendance:correct`, `payment:record`, `payment:void`, `result:submit`, `result:approve`, `result:reopen`, `report-card:generate`, `promotion:commit`, `audit-log:view`.
 
 Backend middleware is the enforcement source. Frontend visibility is usability only.
 
@@ -106,6 +106,13 @@ People:
 - `GET|PATCH /api/v1/students/:id`
 - `POST /api/v1/students/:id/archive`
 
+Attendance:
+
+- `GET /api/v1/attendance`
+- `GET /api/v1/attendance/summary`
+- `POST /api/v1/attendance/bulk`
+- `POST /api/v1/attendance/:id/correct`
+
 ## School And Academic Setup
 
 - One school per deployment, with `schoolId` retained on related records for future multi-school migration.
@@ -124,6 +131,16 @@ People:
 - Class and stream references are validated against the same school, and the stream must belong to the selected class level.
 - Students can be listed, viewed, updated, and archived. Deletion is intentionally not exposed.
 - This milestone stores only the current student placement. Enrollment history, promotions, fees, attendance, marks, and report-card generation remain separate future milestones.
+
+## Attendance Management
+
+- Daily attendance is recorded per student, school, class level, stream, and date.
+- Supported statuses are `present`, `absent`, `late`, `excused`, and `sick`.
+- Bulk marking allows a teacher or administrator to submit a class/stream register in one request.
+- One attendance record is stored per student per school day; repeat bulk marking updates that daily record.
+- Corrections are handled through a separate endpoint, require `attendance:correct`, store a correction reason, and append correction history.
+- Summaries return daily or term-level totals and attendance percentages. `present` and `late` count as attended for percentage calculations.
+- Attendance screens include daily register, summaries, and correction workflow pages.
 
 ## Super Admin Bootstrap
 
@@ -186,7 +203,7 @@ Milestone 2 originally used React Router 7, but npm audit reported a high-severi
 - No public registration.
 - No email delivery or password-reset email.
 - No MFA, social login, phone login, or deployment.
-- Staff profile expansion, teacher assignments, enrollment history, attendance records, fee structures, payments, assessment/marks records, report-card generation, promotion, PDF/Excel exports, file uploads, email, deployment, and real dashboards remain excluded.
+- Staff profile expansion, teacher assignments, enrollment history, fee structures, payments, assessments, marks, results, report-card generation, promotion, PDF/Excel exports, file uploads, email, deployment, and real dashboards remain excluded.
 
 ## Security Status
 

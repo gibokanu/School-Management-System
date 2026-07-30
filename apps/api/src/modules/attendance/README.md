@@ -1,5 +1,6 @@
-# Attendance Module Placeholder
+# Attendance Module
 
-Reserved for daily attendance workflows in a later milestone.
+Milestone 5 includes daily student attendance registers, bulk marking, correction workflow,
+and daily/term summary percentages.
 
-Do not add attendance routes, services or schemas during Milestone 1.
+Still excluded: fees, payments, assessments, marks, results, report cards, and promotion.

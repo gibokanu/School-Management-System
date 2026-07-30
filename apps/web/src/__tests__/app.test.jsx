@@ -9,6 +9,9 @@ import { AuthProvider } from '../app/auth.jsx';
 import { AuthContext } from '../app/auth-context.jsx';
 import { AppRouter } from '../app/router.jsx';
 import { apiRequest, setAccessToken, setSessionExpiredHandler } from '../api/client.js';
+import { AttendanceCorrectionsPage } from '../routes/AttendanceCorrectionsPage.jsx';
+import { AttendanceRegisterPage } from '../routes/AttendanceRegisterPage.jsx';
+import { AttendanceSummaryPage } from '../routes/AttendanceSummaryPage.jsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
 import { ProtectedRoute } from '../components/ProtectedRoute.jsx';
 import { AdminSetupPage } from '../routes/AdminSetupPage.jsx';
@@ -40,6 +43,9 @@ const user = {
     'student:create',
     'student:update',
     'student:archive',
+    'attendance:read',
+    'attendance:record',
+    'attendance:correct',
   ],
   mustChangePassword: false,
   school: { name: 'Juba Demo Secondary School' },
@@ -181,6 +187,137 @@ describe('frontend foundation', () => {
     expect(screen.getByRole('link', { name: /academic years/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /admissions/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /students/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /attendance register/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /attendance summary/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /attendance corrections/i })).toBeInTheDocument();
+  });
+
+  it('attendance routes require the correct capabilities', () => {
+    renderWithAuth(
+      <AppRouter />,
+      {
+        status: 'authenticated',
+        isAuthenticated: true,
+        user: { ...user, capabilities: ['attendance:read'] },
+      },
+      ['/attendance/register'],
+    );
+    expect(screen.getByRole('heading', { name: /unauthorized/i })).toBeInTheDocument();
+  });
+
+  it('attendance register bulk marks students', async () => {
+    globalThis.fetch = vi.fn(async (url) => {
+      if (url.includes('/class-levels')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ data: { classLevels: [{ id: 'class-1', name: 'Senior 1' }] } }),
+        };
+      }
+      if (url.includes('/streams')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ data: { streams: [{ id: 'stream-1', name: 'A' }] } }),
+        };
+      }
+      if (url.includes('/students')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            data: {
+              students: [
+                {
+                  id: 'student-1',
+                  firstName: 'Ayen',
+                  lastName: 'Deng',
+                  admissionNumber: 'ADM-001',
+                },
+              ],
+            },
+          }),
+        };
+      }
+      if (url.includes('/attendance/bulk')) {
+        return {
+          ok: true,
+          status: 201,
+          json: async () => ({ data: { attendanceRecords: [{ id: 'att-1', status: 'present' }] } }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({ data: {} }) };
+    });
+    renderWithAuth(<AttendanceRegisterPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+
+    fireEvent.change(screen.getByLabelText(/class level ID/i), { target: { value: 'class-1' } });
+    fireEvent.change(screen.getByLabelText(/stream ID/i), { target: { value: 'stream-1' } });
+    expect(await screen.findByRole('heading', { name: /ayen deng/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /save register/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/saved 1 attendance records/i);
+    expect(globalThis.fetch).toHaveBeenLastCalledWith(
+      expect.stringContaining('/attendance/bulk'),
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('attendance summary page displays percentage metrics', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        data: { summary: { total: 3, present: 2, late: 1, absent: 0, attendancePercentage: 100 } },
+      }),
+    });
+    renderWithAuth(<AttendanceSummaryPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    expect(await screen.findByText(/100%/i)).toBeInTheDocument();
+  });
+
+  it('attendance corrections page submits a correction reason', async () => {
+    globalThis.fetch = vi.fn(async (url) => {
+      if (url.includes('/correct')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ data: { attendanceRecord: { id: 'att-1', status: 'late' } } }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            attendanceRecords: [
+              {
+                id: 'att-1',
+                status: 'absent',
+                studentId: { firstName: 'Ayen', lastName: 'Deng' },
+              },
+            ],
+          },
+        }),
+      };
+    });
+    renderWithAuth(<AttendanceCorrectionsPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    expect(await screen.findByRole('heading', { name: /ayen deng/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^late$/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/correction saved/i);
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/attendance/att-1/correct'),
+      expect.objectContaining({ method: 'POST' }),
+    );
   });
 
   it('student routes require the correct capabilities', () => {

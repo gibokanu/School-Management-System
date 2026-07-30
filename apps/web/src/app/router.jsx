@@ -3,6 +3,9 @@ import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from '../components/AppShell.jsx';
 import { ProtectedRoute } from '../components/ProtectedRoute.jsx';
 import { AdminSetupPage } from '../routes/AdminSetupPage.jsx';
+import { AttendanceCorrectionsPage } from '../routes/AttendanceCorrectionsPage.jsx';
+import { AttendanceRegisterPage } from '../routes/AttendanceRegisterPage.jsx';
+import { AttendanceSummaryPage } from '../routes/AttendanceSummaryPage.jsx';
 import { DashboardPage } from '../routes/DashboardPage.jsx';
 import { LoginPage } from '../routes/LoginPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
@@ -48,6 +51,30 @@ export function AppRouter() {
           element={
             <ProtectedRoute capability="student:create">
               <StudentAdmissionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="attendance/register"
+          element={
+            <ProtectedRoute capability="attendance:record">
+              <AttendanceRegisterPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="attendance/summary"
+          element={
+            <ProtectedRoute capability="attendance:read">
+              <AttendanceSummaryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="attendance/corrections"
+          element={
+            <ProtectedRoute capability="attendance:correct">
+              <AttendanceCorrectionsPage />
             </ProtectedRoute>
           }
         />
