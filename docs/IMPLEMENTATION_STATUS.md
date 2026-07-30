@@ -2,7 +2,7 @@
 
 ## Milestone
 
-Milestone 3 - School Setup and Academic Structure
+Milestone 4 - Student Admissions and Records
 
 ## Completed Items
 
@@ -15,6 +15,12 @@ Milestone 3 - School Setup and Academic Structure
 - Role-aware administration navigation and capability-aware route protection.
 - Audit events for school, academic-year, term, class-level, stream, subject, grading-scale, assessment-configuration, receipt-settings, and report-card-settings changes.
 - Backend validation and service rules for date ranges, term containment, overlap prevention, default uniqueness, grading bands, assessment weights, and archive-only lifecycle.
+- Guardian records with school-scoped phone uniqueness.
+- Student admission API requiring at least one guardian.
+- Student record list, detail, update, and archive lifecycle API.
+- Student admissions and student records frontend routes with capability-aware navigation.
+- Audit events for guardian create/update, student admission, student update, and student archive.
+- Backend validation for admission numbers, guardian details, class/stream references, and school isolation.
 
 ## Setup Domain Architecture
 
@@ -22,6 +28,9 @@ Milestone 3 - School Setup and Academic Structure
 - `apps/api/src/modules/academics`: academic routes, controllers, services, models, validation schemas, and policies.
 - Controllers remain thin and delegate business rules to services.
 - Frontend setup screens are implemented through `AdminSetupPage` and `admin-config.js` with shared loading, empty, error, retry, success, and responsive record-card states.
+- `apps/api/src/modules/people`: guardian/student routes, controllers, services, models, validation schemas, and policies.
+- People controllers remain thin and delegate admission, reference, and lifecycle rules to services.
+- Frontend people screens use `StudentAdmissionsPage` and `StudentRecordsPage` with protected routes and role-aware navigation.
 
 ## Database Models And Indexes
 
@@ -33,6 +42,8 @@ Milestone 3 - School Setup and Academic Structure
 - `Subject`: unique code per school.
 - `GradingScale`: default grading-scale lookup per school.
 - `AssessmentConfiguration`: school/scope/default lookup.
+- `Guardian`: unique phone per school; school/name/status lookup.
+- `Student`: unique admission number per school; school/name lookup; school/class/stream/status lookup.
 
 ## Status Rules
 
@@ -41,12 +52,15 @@ Milestone 3 - School Setup and Academic Structure
 - Active academic years cannot be archived directly.
 - Terms must fall within academic-year dates and cannot overlap within the same academic year.
 - Class levels, streams, subjects, grading scales, and assessment configurations are archived, not deleted.
+- Students are archived, not deleted.
+- Admissions require at least one existing or inline-created guardian.
+- Student class and stream references must belong to the same school, and stream must belong to the selected class level.
 
 ## Quality Gate Results
 
 - `npx prettier --check . --ignore-path .gitignore`: passed.
 - `npm run lint`: passed for API, web, and shared workspaces.
-- `npm run test`: passed with 46 tests across API, web, and shared workspaces.
+- `npm run test`: passed with 54 tests across API, web, and shared workspaces.
 - `npm run build`: passed for API import check, Vite production build, and shared package build check.
 - API import check: passed.
 - API startup check: passed against an in-memory MongoDB instance.
@@ -55,8 +69,8 @@ Milestone 3 - School Setup and Academic Structure
 
 ## Scope Guard
 
-No students, guardians, staff profiles beyond users, teacher assignments, enrollment, attendance records, fee structures, student fee accounts, payments, receipts, assessment/marks records, result workflow, report-card generation, promotion, PDF/Excel exports, file uploads, email, deployment, or real dashboards were implemented.
+No staff profiles beyond users, teacher assignments, enrollment history, attendance records, fee structures, student fee accounts, payments, receipts, assessment/marks records, result workflow, report-card generation, promotion, PDF/Excel exports, file uploads, email, deployment, or real dashboards were implemented.
 
 ## Next Task
 
-Milestone 4 should implement people foundations: staff profile details if required, student admissions, student records, and guardians.
+Milestone 5 should implement daily attendance using the completed academic structure and admitted student records.

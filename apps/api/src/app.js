@@ -13,6 +13,7 @@ import { authRouter } from './routes/auth.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 import { usersRouter } from './routes/users.routes.js';
 import { academicRouter } from './modules/academics/routes/academic.routes.js';
+import { peopleRouter } from './modules/people/routes/people.routes.js';
 import { schoolRouter } from './modules/setup/routes/school.routes.js';
 
 export function createApp() {
@@ -38,6 +39,7 @@ export function createApp() {
   app.use('/api/v1/school', schoolRouter);
   app.use('/api/v1/users', usersRouter);
   app.use('/api/v1', academicRouter);
+  app.use('/api/v1', peopleRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);
 

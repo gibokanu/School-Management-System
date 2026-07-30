@@ -15,6 +15,8 @@ import { AdminSetupPage } from '../routes/AdminSetupPage.jsx';
 import { DashboardPage } from '../routes/DashboardPage.jsx';
 import { LoginPage } from '../routes/LoginPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
+import { StudentAdmissionsPage } from '../routes/StudentAdmissionsPage.jsx';
+import { StudentRecordsPage } from '../routes/StudentRecordsPage.jsx';
 import { UnauthorizedPage } from '../routes/UnauthorizedPage.jsx';
 
 const user = {
@@ -34,6 +36,10 @@ const user = {
     'assessment-config:manage',
     'receipt-settings:manage',
     'report-card-settings:manage',
+    'student:read',
+    'student:create',
+    'student:update',
+    'student:archive',
   ],
   mustChangePassword: false,
   school: { name: 'Juba Demo Secondary School' },
@@ -90,6 +96,7 @@ describe('frontend foundation', () => {
     expect(screen.getByRole('heading', { name: /dashboard placeholder/i })).toBeInTheDocument();
     expect(screen.getByText(/juba demo secondary school/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /users/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /students/i })).toBeInTheDocument();
   });
 
   it('role-aware navigation hides unavailable links', () => {
@@ -172,6 +179,105 @@ describe('frontend foundation', () => {
     });
     expect(screen.getByRole('link', { name: /school/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /academic years/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /admissions/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /students/i })).toBeInTheDocument();
+  });
+
+  it('student routes require the correct capabilities', () => {
+    renderWithAuth(
+      <AppRouter />,
+      {
+        status: 'authenticated',
+        isAuthenticated: true,
+        user: { ...user, capabilities: ['student:create'] },
+      },
+      ['/students'],
+    );
+    expect(screen.getByRole('heading', { name: /unauthorized/i })).toBeInTheDocument();
+  });
+
+  it('student records page lists admitted students', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        data: {
+          students: [
+            {
+              id: 'student-1',
+              firstName: 'Ayen',
+              lastName: 'Deng',
+              admissionNumber: 'ADM-001',
+              status: 'active',
+              guardianIds: [{ id: 'guardian-1' }],
+            },
+          ],
+        },
+      }),
+    });
+    renderWithAuth(<StudentRecordsPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    expect(screen.getByText(/loading student records/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /ayen deng/i })).toBeInTheDocument();
+    expect(screen.getByText(/ADM-001/i)).toBeInTheDocument();
+  });
+
+  it('student admissions page submits a guarded admission payload', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: { classLevels: [{ id: 'class-1', name: 'Senior 1' }] },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: { streams: [{ id: 'stream-1', name: 'A' }] },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        json: async () => ({ data: { student: { admissionNumber: 'ADM-002' } } }),
+      });
+    renderWithAuth(<StudentAdmissionsPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+
+    expect(await screen.findByText(/Senior 1: class-1/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/admission number/i), {
+      target: { value: 'ADM-002' },
+    });
+    fireEvent.change(screen.getByLabelText(/^first name/i), { target: { value: 'Ayen' } });
+    fireEvent.change(screen.getByLabelText(/^last name/i), { target: { value: 'Deng' } });
+    fireEvent.change(screen.getByLabelText(/date of birth/i), { target: { value: '2011-05-12' } });
+    fireEvent.change(screen.getByLabelText(/class level ID/i), { target: { value: 'class-1' } });
+    fireEvent.change(screen.getByLabelText(/stream ID/i), { target: { value: 'stream-1' } });
+    fireEvent.change(screen.getByLabelText(/guardian first name/i), {
+      target: { value: 'Deng' },
+    });
+    fireEvent.change(screen.getByLabelText(/guardian last name/i), {
+      target: { value: 'Akol' },
+    });
+    fireEvent.change(screen.getByLabelText(/guardian phone/i), {
+      target: { value: '+211912345678' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: /admit student/i }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(/ADM-002/i);
+    expect(globalThis.fetch).toHaveBeenLastCalledWith(
+      expect.stringContaining('/students/admissions'),
+      expect.objectContaining({ method: 'POST' }),
+    );
   });
 
   it('setup page shows loading, empty records and receipt preview', async () => {

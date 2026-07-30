@@ -6,6 +6,8 @@ import { AdminSetupPage } from '../routes/AdminSetupPage.jsx';
 import { DashboardPage } from '../routes/DashboardPage.jsx';
 import { LoginPage } from '../routes/LoginPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
+import { StudentAdmissionsPage } from '../routes/StudentAdmissionsPage.jsx';
+import { StudentRecordsPage } from '../routes/StudentRecordsPage.jsx';
 import { ChangePasswordPage } from '../routes/ChangePasswordPage.jsx';
 import { UnauthorizedPage } from '../routes/UnauthorizedPage.jsx';
 import { UsersPlaceholderPage } from '../routes/UsersPlaceholderPage.jsx';
@@ -30,6 +32,22 @@ export function AppRouter() {
           element={
             <ProtectedRoute capability="user:read">
               <UsersPlaceholderPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="students"
+          element={
+            <ProtectedRoute capability="student:read">
+              <StudentRecordsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admissions"
+          element={
+            <ProtectedRoute capability="student:create">
+              <StudentAdmissionsPage />
             </ProtectedRoute>
           }
         />

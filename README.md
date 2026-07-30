@@ -13,7 +13,7 @@ Do not modify the frozen planning documents.
 ## Architecture Summary
 
 - `apps/web`: React 19 + Vite frontend with React Router 8, session context, protected routes, login, logout, forced password change, and placeholder dashboard.
-- `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, RBAC middleware, audit logging, and health/readiness routes.
+- `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, people records, RBAC middleware, audit logging, and health/readiness routes.
 - `packages/shared`: Canonical roles, capabilities, role-capability mapping, validation helpers, and response envelope schemas.
 - `docs`: Implementation status.
 
@@ -35,7 +35,7 @@ Roles are defined in `packages/shared`:
 
 Capabilities include:
 
-`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:create`, `student:update`, `attendance:record`, `payment:record`, `payment:void`, `result:submit`, `result:approve`, `result:reopen`, `report-card:generate`, `promotion:commit`, `audit-log:view`.
+`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:read`, `student:create`, `student:update`, `student:archive`, `attendance:record`, `payment:record`, `payment:void`, `result:submit`, `result:approve`, `result:reopen`, `report-card:generate`, `promotion:commit`, `audit-log:view`.
 
 Backend middleware is the enforcement source. Frontend visibility is usability only.
 
@@ -97,6 +97,15 @@ Setup and academics:
 - `POST /api/v1/assessment-configurations/:id/activate`
 - `POST /api/v1/assessment-configurations/:id/archive`
 
+People:
+
+- `GET|POST /api/v1/guardians`
+- `PATCH /api/v1/guardians/:id`
+- `GET /api/v1/students`
+- `POST /api/v1/students/admissions`
+- `GET|PATCH /api/v1/students/:id`
+- `POST /api/v1/students/:id/archive`
+
 ## School And Academic Setup
 
 - One school per deployment, with `schoolId` retained on related records for future multi-school migration.
@@ -106,6 +115,15 @@ Setup and academics:
 - Class levels initialize Senior 1 to Senior 4 only.
 - Streams, subjects, grading scales, and assessment configurations are archived instead of deleted.
 - Receipt and report-card settings are configuration only; no receipts or report cards are generated in this milestone.
+
+## Student Admissions And Records
+
+- Student admissions create a school-scoped student record with admission number, demographics, current class level, current stream, and at least one guardian.
+- Guardians are school-scoped records and may be created separately or inline during admission.
+- Admission numbers are unique per school.
+- Class and stream references are validated against the same school, and the stream must belong to the selected class level.
+- Students can be listed, viewed, updated, and archived. Deletion is intentionally not exposed.
+- This milestone stores only the current student placement. Enrollment history, promotions, fees, attendance, marks, and report-card generation remain separate future milestones.
 
 ## Super Admin Bootstrap
 
@@ -161,14 +179,14 @@ npm run audit:prod
 
 ## Routing Dependency
 
-Milestone 2 originally used React Router 7, but npm audit reported a high-severity advisory for the available React Router 7 range. The frontend now uses `react-router@8.3.0` in declarative routing mode. Because React Router 8 requires Node `>=22.22.0` and React/React DOM `>=19.2.7`, the web app uses React and React DOM `19.2.8`.
+Milestone 2 originally used React Router 7, but npm audit reported a high-severity advisory for the available React Router 7 range. The frontend now uses `react-router@8.3.0` in declarative routing mode. Because React Router 8 requires Node `>=22.22.0` and React/React DOM `>=19.2.7`, the web app uses React and React DOM `19.2.7`.
 
 ## Current Limitations
 
 - No public registration.
 - No email delivery or password-reset email.
 - No MFA, social login, phone login, or deployment.
-- Students, guardians, attendance records, fee structures, payments, assessment/marks records, report-card generation, promotion, PDF/Excel exports, file uploads, teacher assignments, email, deployment, and real dashboards remain excluded.
+- Staff profile expansion, teacher assignments, enrollment history, attendance records, fee structures, payments, assessment/marks records, report-card generation, promotion, PDF/Excel exports, file uploads, email, deployment, and real dashboards remain excluded.
 
 ## Security Status
 

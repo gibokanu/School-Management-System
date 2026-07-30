@@ -21,6 +21,8 @@ describe('shared constants and schemas', () => {
     expect(CAPABILITIES.PAYMENT_VOID).toBe('payment:void');
     expect(CAPABILITIES.ACADEMIC_YEAR_CREATE).toBe('academic-year:create');
     expect(CAPABILITIES.RECEIPT_SETTINGS_MANAGE).toBe('receipt-settings:manage');
+    expect(CAPABILITIES.STUDENT_READ).toBe('student:read');
+    expect(CAPABILITIES.STUDENT_ARCHIVE).toBe('student:archive');
     expect(CURRENCIES.SSP).toBe('SSP');
     expect(new Set(ROLE_VALUES).size).toBe(ROLE_VALUES.length);
     expect(new Set(CAPABILITY_VALUES).size).toBe(CAPABILITY_VALUES.length);
@@ -32,6 +34,8 @@ describe('shared constants and schemas', () => {
     expect(hasCapability(['student:create'], 'student:create')).toBe(true);
     expect(ROLE_CAPABILITIES[ROLES.SUPER_ADMIN]).toEqual(CAPABILITY_VALUES);
     expect(getCapabilitiesForRole(ROLES.SCHOOL_ADMIN)).toContain(CAPABILITIES.USER_CREATE);
+    expect(getCapabilitiesForRole(ROLES.REGISTRAR)).toContain(CAPABILITIES.STUDENT_READ);
+    expect(getCapabilitiesForRole(ROLES.REGISTRAR)).toContain(CAPABILITIES.STUDENT_CREATE);
     expect(getCapabilitiesForRole(ROLES.SCHOOL_ADMIN)).toContain(
       CAPABILITIES.ASSESSMENT_CONFIG_MANAGE,
     );

@@ -1,5 +1,6 @@
-# People Module Placeholder
+# People Module
 
-Reserved for students, guardians, staff and teacher records in a later milestone.
+Milestone 4 includes student admissions, student records, and guardian records.
 
-Do not add admissions or people-management business logic during Milestone 1.
+Still excluded from this module: staff profile expansion, teacher assignments, enrollment history,
+attendance, fees, payments, marks, promotion, report cards, file uploads, SMS, and email.
