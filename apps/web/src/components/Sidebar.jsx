@@ -11,6 +11,9 @@ export function Sidebar() {
   const canRecordAttendance = user?.capabilities?.includes('attendance:record');
   const canReadAttendance = user?.capabilities?.includes('attendance:read');
   const canCorrectAttendance = user?.capabilities?.includes('attendance:correct');
+  const canManageFees = user?.capabilities?.includes('fee:create');
+  const canPostPayments = user?.capabilities?.includes('payment:create');
+  const canReadFinance = user?.capabilities?.includes('finance:reports');
 
   return (
     <aside className="sidebar" aria-label="Main navigation">
@@ -25,6 +28,10 @@ export function Sidebar() {
         {canCorrectAttendance ? (
           <Link to="/attendance/corrections">Attendance Corrections</Link>
         ) : null}
+        {canReadFinance ? <Link to="/finance/dashboard">Finance Dashboard</Link> : null}
+        {canManageFees ? <Link to="/finance/fee-structures">Fee Structures</Link> : null}
+        {canReadFinance ? <Link to="/finance/accounts">Fee Accounts</Link> : null}
+        {canPostPayments ? <Link to="/finance/payments">Payments</Link> : null}
         {adminSections
           .filter((section) => user?.capabilities?.includes(section.capability))
           .map((section) => (

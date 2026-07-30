@@ -4,6 +4,7 @@ import { AcademicYear } from '../../academics/models/AcademicYear.js';
 import { ClassLevel } from '../../academics/models/ClassLevel.js';
 import { Stream } from '../../academics/models/Stream.js';
 import { Term } from '../../academics/models/Term.js';
+import { ensureStudentFeeAccount } from '../../fees/services/finance.service.js';
 import { Guardian } from '../models/Guardian.js';
 import { Student } from '../models/Student.js';
 
@@ -164,6 +165,7 @@ export async function admitStudent(req, data, context) {
     createdBy: req.user.sub,
     updatedBy: req.user.sub,
   });
+  await ensureStudentFeeAccount(req, doc._id);
   await audit({
     req,
     context,

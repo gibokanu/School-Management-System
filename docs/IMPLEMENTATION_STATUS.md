@@ -2,7 +2,7 @@
 
 ## Milestone
 
-Milestone 5 - Student Attendance Management
+Milestone 6 - Student Fees and Payments
 
 ## Completed Items
 
@@ -27,6 +27,14 @@ Milestone 5 - Student Attendance Management
 - Daily and term-level attendance summary percentages.
 - Role-aware attendance register, summary, and correction frontend screens.
 - Audit events for bulk attendance marking and attendance corrections.
+- Fee structures for academic year, optional term, class level, effective dates, required/optional fee items, one-time fees, recurring fees, and custom charge categories.
+- Automatic student fee account creation during admission.
+- Append-only student fee ledger for opening balances, charges, payments, discounts, waivers, and adjustments.
+- Payment posting with cash, bank, mobile money, scholarship, and adjustment methods.
+- Immutable school-scoped receipt generation from configured receipt settings.
+- Discount, waiver, and adjustment workflows with approval/reason metadata and audit logs.
+- Finance dashboard, student statement, collection data, outstanding balances, and fee ledger data reports.
+- Role-aware finance dashboard, fee structure, fee account, payment, and receipt frontend screens.
 
 ## Setup Domain Architecture
 
@@ -40,6 +48,9 @@ Milestone 5 - Student Attendance Management
 - `apps/api/src/modules/attendance`: routes, controller, service, model, validation schema, and policy.
 - Attendance controllers remain thin and delegate register validation, correction history, and summary calculations to services.
 - Frontend attendance screens use `AttendanceRegisterPage`, `AttendanceSummaryPage`, and `AttendanceCorrectionsPage`.
+- `apps/api/src/modules/fees`: finance routes, controller, service, models, validation schema, and policy.
+- Finance controllers remain thin and delegate ledger, receipt sequencing, overpayment, waiver, adjustment, and reporting rules to services.
+- Frontend finance screens use `FinanceDashboardPage`, `FeeStructuresPage`, `FeeAccountsPage`, and `PaymentsPage`.
 
 ## Database Models And Indexes
 
@@ -54,6 +65,11 @@ Milestone 5 - Student Attendance Management
 - `Guardian`: unique phone per school; school/name/status lookup.
 - `Student`: unique admission number per school; school/name lookup; school/class/stream/status lookup.
 - `AttendanceRecord`: unique student attendance per school day; school/date/class/stream lookup; school/term/student lookup.
+- `FeeStructure`: unique school/year/term/class/name structure; school/status/effective-date lookup.
+- `StudentFeeAccount`: unique fee account per student per school.
+- `FeeLedgerEntry`: school/student/date lookup; school/term/type lookup; append-only balance source.
+- `Payment`: school/date and student lookup; posted-only immutable payment records.
+- `Receipt`: unique receipt number per school and unique receipt per payment.
 
 ## Status Rules
 
@@ -69,12 +85,18 @@ Milestone 5 - Student Attendance Management
 - Bulk attendance records must target active students in the selected class and stream.
 - Corrections never overwrite history; each correction appends a dated reason and actor.
 - Daily and term attendance percentages count `present` and `late` as attended.
+- Fee accounts are created automatically when a student is admitted.
+- Student balances are derived from ledger debit minus credit totals.
+- No posted payment update route is exposed.
+- Receipt numbers are unique, immutable, and generated from `School.receiptSettings`.
+- Payments, discounts, waivers, and credit adjustments cannot exceed the outstanding balance.
+- Ledger entries are append-only; no update/delete routes are exposed.
 
 ## Quality Gate Results
 
 - `npx prettier --check . --ignore-path .gitignore`: passed.
 - `npm run lint`: passed for API, web, and shared workspaces.
-- `npm run test`: passed with 62 tests across API, web, and shared workspaces.
+- `npm run test`: passed with 73 tests across API, web, and shared workspaces.
 - `npm run build`: passed for API import check, Vite production build, and shared package build check.
 - API import check: passed.
 - API startup check: passed against an in-memory MongoDB instance.
@@ -83,8 +105,8 @@ Milestone 5 - Student Attendance Management
 
 ## Scope Guard
 
-No staff profiles beyond users, teacher assignments, enrollment history, fee structures, student fee accounts, payments, receipts, assessments, marks, result workflow, report-card generation, promotion, PDF/Excel exports, file uploads, email, deployment, or real dashboards were implemented.
+No staff profiles beyond users, teacher assignments, enrollment history, full accounting, refunds, assessments, marks, result workflow, report-card generation, promotion, PDF/Excel exports, file uploads, email, deployment, or non-finance dashboard widgets were implemented.
 
 ## Next Task
 
-Milestone 6 should implement school fee structures, partial/full payments, receipts, and outstanding balances.
+Milestone 7 should implement assessments, marks entry, result approval workflow, and report-card data foundations without PDF generation unless explicitly approved.

@@ -13,7 +13,7 @@ Do not modify the frozen planning documents.
 ## Architecture Summary
 
 - `apps/web`: React 19 + Vite frontend with React Router 8, session context, protected routes, login, logout, forced password change, and placeholder dashboard.
-- `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, people records, attendance management, RBAC middleware, audit logging, and health/readiness routes.
+- `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, people records, attendance management, finance, RBAC middleware, audit logging, and health/readiness routes.
 - `packages/shared`: Canonical roles, capabilities, role-capability mapping, validation helpers, and response envelope schemas.
 - `docs`: Implementation status.
 
@@ -31,11 +31,11 @@ Do not modify the frozen planning documents.
 
 Roles are defined in `packages/shared`:
 
-`super_admin`, `school_admin`, `headteacher`, `registrar`, `bursar_cashier`, `academic_admin`, `teacher`, `class_teacher`.
+`super_admin`, `school_admin`, `headteacher`, `registrar`, `bursar_cashier`, `bursar`, `cashier`, `finance_manager`, `academic_admin`, `teacher`, `class_teacher`.
 
 Capabilities include:
 
-`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:read`, `student:create`, `student:update`, `student:archive`, `attendance:read`, `attendance:record`, `attendance:correct`, `payment:record`, `payment:void`, `result:submit`, `result:approve`, `result:reopen`, `report-card:generate`, `promotion:commit`, `audit-log:view`.
+`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:read`, `student:create`, `student:update`, `student:archive`, `attendance:read`, `attendance:record`, `attendance:correct`, `fee:create`, `fee:update`, `payment:create`, `payment:record`, `payment:void`, `payment:refund`, `receipt:view`, `finance:reports`, `finance-adjustment:create`, `waiver:approve`, `result:submit`, `result:approve`, `result:reopen`, `report-card:generate`, `promotion:commit`, `audit-log:view`.
 
 Backend middleware is the enforcement source. Frontend visibility is usability only.
 
@@ -113,6 +113,22 @@ Attendance:
 - `POST /api/v1/attendance/bulk`
 - `POST /api/v1/attendance/:id/correct`
 
+Finance:
+
+- `GET|POST /api/v1/finance/fee-structures`
+- `PATCH /api/v1/finance/fee-structures/:id`
+- `POST /api/v1/finance/fee-assignments`
+- `POST /api/v1/finance/charges`
+- `GET /api/v1/finance/accounts`
+- `GET /api/v1/finance/students/:studentId/statement`
+- `POST /api/v1/finance/payments`
+- `GET /api/v1/finance/receipts`
+- `POST /api/v1/finance/discounts`
+- `POST /api/v1/finance/waivers`
+- `POST /api/v1/finance/adjustments`
+- `GET /api/v1/finance/dashboard`
+- `GET /api/v1/finance/reports`
+
 ## School And Academic Setup
 
 - One school per deployment, with `schoolId` retained on related records for future multi-school migration.
@@ -141,6 +157,20 @@ Attendance:
 - Corrections are handled through a separate endpoint, require `attendance:correct`, store a correction reason, and append correction history.
 - Summaries return daily or term-level totals and attendance percentages. `present` and `late` count as attended for percentage calculations.
 - Attendance screens include daily register, summaries, and correction workflow pages.
+
+## Student Fees And Payments
+
+- Fee structures support academic year, optional term, class level, effective dates, required fees, optional fees, one-time fees, recurring fees, and custom school charges.
+- Every admitted student receives a student fee account automatically.
+- Student balances are derived from append-only ledger entries; balances are not stored as independent mutable fields.
+- Ledger entries cover opening balances, charges, payments, discounts, waivers, and adjustments.
+- Payments support cash, bank, mobile money, scholarship, and adjustment methods.
+- Partial payments and multiple installments are supported. Overpayments are rejected.
+- Receipts are generated from school receipt settings, unique per school, immutable after issue, and never reused.
+- Discounts support percentage or fixed amounts with staff child, scholarship, and special approval reasons.
+- Waivers support partial and full waivers with approval reference and reason.
+- Finance dashboards and reports return data only: collections, outstanding balances, student statements, collection data, and fee ledgers.
+- Full accounting, refunds, PDF receipts, PDF statements, bank reconciliation, invoicing, tax handling, and external payment integrations are excluded.
 
 ## Super Admin Bootstrap
 
@@ -203,7 +233,7 @@ Milestone 2 originally used React Router 7, but npm audit reported a high-severi
 - No public registration.
 - No email delivery or password-reset email.
 - No MFA, social login, phone login, or deployment.
-- Staff profile expansion, teacher assignments, enrollment history, fee structures, payments, assessments, marks, results, report-card generation, promotion, PDF/Excel exports, file uploads, email, deployment, and real dashboards remain excluded.
+- Staff profile expansion, teacher assignments, enrollment history, full accounting, refunds, assessments, marks, results, report-card generation, promotion, PDF/Excel exports, file uploads, email, deployment, and non-finance dashboard widgets remain excluded.
 
 ## Security Status
 

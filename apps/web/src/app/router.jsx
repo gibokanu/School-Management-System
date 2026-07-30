@@ -7,8 +7,12 @@ import { AttendanceCorrectionsPage } from '../routes/AttendanceCorrectionsPage.j
 import { AttendanceRegisterPage } from '../routes/AttendanceRegisterPage.jsx';
 import { AttendanceSummaryPage } from '../routes/AttendanceSummaryPage.jsx';
 import { DashboardPage } from '../routes/DashboardPage.jsx';
+import { FeeAccountsPage } from '../routes/FeeAccountsPage.jsx';
+import { FeeStructuresPage } from '../routes/FeeStructuresPage.jsx';
+import { FinanceDashboardPage } from '../routes/FinanceDashboardPage.jsx';
 import { LoginPage } from '../routes/LoginPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
+import { PaymentsPage } from '../routes/PaymentsPage.jsx';
 import { StudentAdmissionsPage } from '../routes/StudentAdmissionsPage.jsx';
 import { StudentRecordsPage } from '../routes/StudentRecordsPage.jsx';
 import { ChangePasswordPage } from '../routes/ChangePasswordPage.jsx';
@@ -75,6 +79,38 @@ export function AppRouter() {
           element={
             <ProtectedRoute capability="attendance:correct">
               <AttendanceCorrectionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="finance/dashboard"
+          element={
+            <ProtectedRoute capability="finance:reports">
+              <FinanceDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="finance/fee-structures"
+          element={
+            <ProtectedRoute capability="fee:create">
+              <FeeStructuresPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="finance/accounts"
+          element={
+            <ProtectedRoute capability="finance:reports">
+              <FeeAccountsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="finance/payments"
+          element={
+            <ProtectedRoute capability="payment:create">
+              <PaymentsPage />
             </ProtectedRoute>
           }
         />

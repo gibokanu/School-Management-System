@@ -25,6 +25,9 @@ describe('shared constants and schemas', () => {
     expect(CAPABILITIES.STUDENT_ARCHIVE).toBe('student:archive');
     expect(CAPABILITIES.ATTENDANCE_READ).toBe('attendance:read');
     expect(CAPABILITIES.ATTENDANCE_CORRECT).toBe('attendance:correct');
+    expect(CAPABILITIES.FEE_CREATE).toBe('fee:create');
+    expect(CAPABILITIES.PAYMENT_CREATE).toBe('payment:create');
+    expect(CAPABILITIES.RECEIPT_VIEW).toBe('receipt:view');
     expect(CURRENCIES.SSP).toBe('SSP');
     expect(new Set(ROLE_VALUES).size).toBe(ROLE_VALUES.length);
     expect(new Set(CAPABILITY_VALUES).size).toBe(CAPABILITY_VALUES.length);
@@ -39,6 +42,8 @@ describe('shared constants and schemas', () => {
     expect(getCapabilitiesForRole(ROLES.REGISTRAR)).toContain(CAPABILITIES.STUDENT_READ);
     expect(getCapabilitiesForRole(ROLES.REGISTRAR)).toContain(CAPABILITIES.STUDENT_CREATE);
     expect(getCapabilitiesForRole(ROLES.TEACHER)).toContain(CAPABILITIES.ATTENDANCE_RECORD);
+    expect(getCapabilitiesForRole(ROLES.FINANCE_MANAGER)).toContain(CAPABILITIES.WAIVER_APPROVE);
+    expect(getCapabilitiesForRole(ROLES.CASHIER)).toContain(CAPABILITIES.PAYMENT_CREATE);
     expect(getCapabilitiesForRole(ROLES.SCHOOL_ADMIN)).toContain(
       CAPABILITIES.ASSESSMENT_CONFIG_MANAGE,
     );

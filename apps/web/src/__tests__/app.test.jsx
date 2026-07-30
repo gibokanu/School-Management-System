@@ -13,11 +13,15 @@ import { AttendanceCorrectionsPage } from '../routes/AttendanceCorrectionsPage.j
 import { AttendanceRegisterPage } from '../routes/AttendanceRegisterPage.jsx';
 import { AttendanceSummaryPage } from '../routes/AttendanceSummaryPage.jsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
+import { FeeAccountsPage } from '../routes/FeeAccountsPage.jsx';
+import { FeeStructuresPage } from '../routes/FeeStructuresPage.jsx';
+import { FinanceDashboardPage } from '../routes/FinanceDashboardPage.jsx';
 import { ProtectedRoute } from '../components/ProtectedRoute.jsx';
 import { AdminSetupPage } from '../routes/AdminSetupPage.jsx';
 import { DashboardPage } from '../routes/DashboardPage.jsx';
 import { LoginPage } from '../routes/LoginPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
+import { PaymentsPage } from '../routes/PaymentsPage.jsx';
 import { StudentAdmissionsPage } from '../routes/StudentAdmissionsPage.jsx';
 import { StudentRecordsPage } from '../routes/StudentRecordsPage.jsx';
 import { UnauthorizedPage } from '../routes/UnauthorizedPage.jsx';
@@ -46,6 +50,13 @@ const user = {
     'attendance:read',
     'attendance:record',
     'attendance:correct',
+    'fee:create',
+    'fee:update',
+    'payment:create',
+    'receipt:view',
+    'finance:reports',
+    'finance-adjustment:create',
+    'waiver:approve',
   ],
   mustChangePassword: false,
   school: { name: 'Juba Demo Secondary School' },
@@ -190,6 +201,131 @@ describe('frontend foundation', () => {
     expect(screen.getByRole('link', { name: /attendance register/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /attendance summary/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /attendance corrections/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /finance dashboard/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /fee structures/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /fee accounts/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /payments/i })).toBeInTheDocument();
+  });
+
+  it('finance routes require the correct capabilities', () => {
+    renderWithAuth(
+      <AppRouter />,
+      {
+        status: 'authenticated',
+        isAuthenticated: true,
+        user: { ...user, capabilities: ['payment:create'] },
+      },
+      ['/finance/dashboard'],
+    );
+    expect(screen.getByRole('heading', { name: /unauthorized/i })).toBeInTheDocument();
+  });
+
+  it('finance dashboard displays collection and balance metrics', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        data: {
+          dashboard: {
+            todaysCollections: 100,
+            totalCollections: 500,
+            outstandingBalances: 700,
+            studentsWithBalances: 3,
+          },
+        },
+      }),
+    });
+    renderWithAuth(<FinanceDashboardPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    expect(await screen.findByText(/700/i)).toBeInTheDocument();
+  });
+
+  it('fee structures page saves a structure', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { feeStructures: [] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        json: async () => ({ data: { feeStructure: { id: 'fee-1', name: 'Senior 1' } } }),
+      });
+    renderWithAuth(<FeeStructuresPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    fireEvent.change(screen.getByLabelText(/academicYearId/i), { target: { value: 'year-1' } });
+    fireEvent.change(screen.getByLabelText(/classLevelId/i), { target: { value: 'class-1' } });
+    fireEvent.change(screen.getByLabelText(/amount/i), { target: { value: '1000' } });
+    await userEvent.click(screen.getByRole('button', { name: /save fee structure/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/saved/i);
+  });
+
+  it('fee accounts page lists derived balances', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        data: {
+          accounts: [
+            {
+              id: 'account-1',
+              student: { firstName: 'Ayen', lastName: 'Deng' },
+              debit: 1200,
+              credit: 500,
+              outstandingBalance: 700,
+            },
+          ],
+        },
+      }),
+    });
+    renderWithAuth(<FeeAccountsPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    expect(await screen.findByRole('heading', { name: /ayen deng/i })).toBeInTheDocument();
+    expect(screen.getByText(/700/i)).toBeInTheDocument();
+  });
+
+  it('payments page posts payment and shows receipt number', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { receipts: [] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        json: async () => ({
+          data: { receipt: { receiptNumber: 'SHT-2026-T1-000001' } },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: { receipts: [{ id: 'r1', receiptNumber: 'SHT-2026-T1-000001', amount: 500 }] },
+        }),
+      });
+    renderWithAuth(<PaymentsPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    fireEvent.change(screen.getByLabelText(/studentId/i), { target: { value: 'student-1' } });
+    fireEvent.change(screen.getByLabelText(/amount/i), { target: { value: '500' } });
+    await userEvent.click(screen.getByRole('button', { name: /post payment/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/SHT-2026-T1-000001/i);
   });
 
   it('attendance routes require the correct capabilities', () => {

@@ -1,5 +1,7 @@
-# Fees Module Placeholder
+# Fees Module
 
-Reserved for fee structures, accounts, payments, receipts, balances and fee reports in a later milestone.
+Milestone 6 includes fee structures, student fee accounts, append-only ledgers, payments,
+immutable receipts, discounts, waivers, adjustments, dashboards, and data reports.
 
-Do not add fee or payment business logic during Milestone 1.
+Still excluded: full accounting, refunds, PDF receipts, PDF statements, bank reconciliation,
+invoicing, tax handling, and external payment integrations.
