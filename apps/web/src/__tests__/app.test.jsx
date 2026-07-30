@@ -9,6 +9,8 @@ import { AuthProvider } from '../app/auth.jsx';
 import { AuthContext } from '../app/auth-context.jsx';
 import { AppRouter } from '../app/router.jsx';
 import { apiRequest, setAccessToken, setSessionExpiredHandler } from '../api/client.js';
+import { AcademicAnalyticsPage } from '../routes/AcademicAnalyticsPage.jsx';
+import { AcademicProgressionPage } from '../routes/AcademicProgressionPage.jsx';
 import { AssessmentDefinitionsPage } from '../routes/AssessmentDefinitionsPage.jsx';
 import { AttendanceCorrectionsPage } from '../routes/AttendanceCorrectionsPage.jsx';
 import { AttendanceRegisterPage } from '../routes/AttendanceRegisterPage.jsx';
@@ -26,6 +28,8 @@ import { MarksEntryPage } from '../routes/MarksEntryPage.jsx';
 import { MarksReviewPage } from '../routes/MarksReviewPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
 import { PaymentsPage } from '../routes/PaymentsPage.jsx';
+import { ReportCardsPage } from '../routes/ReportCardsPage.jsx';
+import { ResultsWorkflowPage } from '../routes/ResultsWorkflowPage.jsx';
 import { StudentAdmissionsPage } from '../routes/StudentAdmissionsPage.jsx';
 import { StudentRecordsPage } from '../routes/StudentRecordsPage.jsx';
 import { UnauthorizedPage } from '../routes/UnauthorizedPage.jsx';
@@ -67,6 +71,13 @@ const user = {
     'marks:submit',
     'marks:correct',
     'teaching-assignment:manage',
+    'result:submit',
+    'result:review',
+    'result:approve',
+    'result:release',
+    'reportcard:view',
+    'report-card:generate',
+    'promotion:execute',
   ],
   mustChangePassword: false,
   school: { name: 'Juba Demo Secondary School' },
@@ -219,6 +230,10 @@ describe('frontend foundation', () => {
     expect(screen.getByRole('link', { name: /marks entry/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /marks review/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /marks corrections/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /results workflow/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /report cards/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /academic progression/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /academic analytics/i })).toBeInTheDocument();
   });
 
   it('assessment routes require the correct capabilities', () => {
@@ -230,6 +245,19 @@ describe('frontend foundation', () => {
         user: { ...user, capabilities: ['marks:enter'] },
       },
       ['/academics/assessment-definitions'],
+    );
+    expect(screen.getByRole('heading', { name: /unauthorized/i })).toBeInTheDocument();
+  });
+
+  it('results routes require the correct capabilities', () => {
+    renderWithAuth(
+      <AppRouter />,
+      {
+        status: 'authenticated',
+        isAuthenticated: true,
+        user: { ...user, capabilities: ['reportcard:view'] },
+      },
+      ['/academics/results'],
     );
     expect(screen.getByRole('heading', { name: /unauthorized/i })).toBeInTheDocument();
   });
@@ -556,6 +584,175 @@ describe('frontend foundation', () => {
       expect.stringContaining('/attendance/bulk'),
       expect.objectContaining({ method: 'POST' }),
     );
+  });
+
+  it('results workflow page processes and advances results', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { results: [] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        json: async () => ({ data: { results: [{ id: 'result-1', status: 'draft' }] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            results: [
+              {
+                id: 'result-1',
+                studentId: { firstName: 'Ayen' },
+                status: 'draft',
+                average: 80,
+                position: 1,
+                promotionEligibility: 'promote',
+              },
+            ],
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { result: { id: 'result-1', status: 'submitted' } } }),
+      });
+    renderWithAuth(<ResultsWorkflowPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    for (const [label, value] of [
+      [/academicYearId/i, 'year-1'],
+      [/termId/i, 'term-1'],
+      [/classLevelId/i, 'class-1'],
+      [/streamId/i, 'stream-1'],
+    ]) {
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    }
+    await userEvent.click(screen.getByRole('button', { name: /process results/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/processed 1 result/i);
+    expect(await screen.findByRole('heading', { name: /ayen/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^submit$/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/submitted/i);
+  });
+
+  it('report cards page generates a printable snapshot', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            results: [
+              {
+                id: 'result-1',
+                studentId: { firstName: 'Ayen' },
+                status: 'released',
+                average: 80,
+              },
+            ],
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            reportCard: {
+              id: 'card-1',
+              snapshot: {
+                school: { name: 'Juba Demo Secondary School' },
+                student: { firstName: 'Ayen', lastName: 'Deng' },
+                total: 80,
+                average: 80,
+                passStatus: 'pass',
+                attendance: { percentage: 100 },
+                subjects: [
+                  {
+                    markRecordId: 'mark-1',
+                    subjectName: 'English',
+                    finalMark: 80,
+                    grade: 'A',
+                    remark: 'Excellent',
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      });
+    renderWithAuth(<ReportCardsPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    fireEvent.change(screen.getByLabelText(/resultId/i), { target: { value: 'result-1' } });
+    await userEvent.click(screen.getByRole('button', { name: /generate report card/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/generated/i);
+    expect(screen.getByLabelText(/printable report card/i)).toHaveTextContent(/english/i);
+  });
+
+  it('academic progression page executes promotions', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { history: [] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        json: async () => ({ data: { promotions: [{ id: 'promotion-1' }] } }),
+      });
+    renderWithAuth(<AcademicProgressionPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    fireEvent.change(screen.getByLabelText(/studentResultIds/i), {
+      target: { value: 'result-1' },
+    });
+    fireEvent.change(screen.getByLabelText(/toAcademicYearId/i), {
+      target: { value: 'year-2' },
+    });
+    fireEvent.change(screen.getByLabelText(/toClassLevelId/i), {
+      target: { value: 'class-2' },
+    });
+    await userEvent.click(screen.getByRole('button', { name: /execute promotion/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/created 1 promotion/i);
+  });
+
+  it('academic analytics page displays pass-rate metrics', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        data: {
+          analytics: {
+            classAverage: 80,
+            passRate: 100,
+            studentsAtRisk: [],
+            subjectPerformance: [{ subjectName: 'English', average: 80 }],
+          },
+        },
+      }),
+    });
+    renderWithAuth(<AcademicAnalyticsPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    expect(await screen.findByText(/100%/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /english/i })).toBeInTheDocument();
   });
 
   it('attendance summary page displays percentage metrics', async () => {

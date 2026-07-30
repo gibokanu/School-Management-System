@@ -13,7 +13,7 @@ Do not modify the frozen planning documents.
 ## Architecture Summary
 
 - `apps/web`: React 19 + Vite frontend with React Router 8, session context, protected routes, login, logout, forced password change, and placeholder dashboard.
-- `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, people records, attendance management, finance, RBAC middleware, audit logging, and health/readiness routes.
+- `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, people records, attendance management, finance, assessments, results, RBAC middleware, audit logging, and health/readiness routes.
 - `packages/shared`: Canonical roles, capabilities, role-capability mapping, validation helpers, and response envelope schemas.
 - `docs`: Implementation status.
 
@@ -35,7 +35,7 @@ Roles are defined in `packages/shared`:
 
 Capabilities include:
 
-`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `assessment:read`, `assessment:define`, `marks:enter`, `marks:submit`, `marks:correct`, `teaching-assignment:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:read`, `student:create`, `student:update`, `student:archive`, `attendance:read`, `attendance:record`, `attendance:correct`, `fee:create`, `fee:update`, `payment:create`, `payment:record`, `payment:void`, `payment:refund`, `receipt:view`, `finance:reports`, `finance-adjustment:create`, `waiver:approve`, `result:submit`, `result:approve`, `result:reopen`, `report-card:generate`, `promotion:commit`, `audit-log:view`.
+`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `assessment:read`, `assessment:define`, `marks:enter`, `marks:submit`, `marks:correct`, `teaching-assignment:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:read`, `student:create`, `student:update`, `student:archive`, `attendance:read`, `attendance:record`, `attendance:correct`, `fee:create`, `fee:update`, `payment:create`, `payment:record`, `payment:void`, `payment:refund`, `receipt:view`, `finance:reports`, `finance-adjustment:create`, `waiver:approve`, `result:submit`, `result:review`, `result:approve`, `result:release`, `result:reopen`, `reportcard:view`, `report-card:generate`, `promotion:execute`, `promotion:commit`, `audit-log:view`.
 
 Backend middleware is the enforcement source. Frontend visibility is usability only.
 
@@ -139,6 +139,19 @@ Assessments and marks:
 - `POST /api/v1/marks/submit`
 - `POST /api/v1/marks/:id/correct`
 
+Results, report cards, and progression:
+
+- `GET /api/v1/results`
+- `POST /api/v1/results/process`
+- `POST /api/v1/results/:id/submit`
+- `POST /api/v1/results/:id/review`
+- `POST /api/v1/results/:id/approve`
+- `POST /api/v1/results/:id/release`
+- `POST /api/v1/report-cards/:id/generate`
+- `POST /api/v1/promotions/execute`
+- `GET /api/v1/academic-history`
+- `GET /api/v1/academic-analytics`
+
 ## School And Academic Setup
 
 - One school per deployment, with `schoolId` retained on related records for future multi-school migration.
@@ -192,7 +205,16 @@ Assessments and marks:
 - Raw scores are validated against configured component maximum scores.
 - Missing, absent, and exempt component statuses are supported.
 - Marks corrections preserve before/after component marks and calculation history with reason and actor.
-- Final result approval, report-card generation, promotion, result publication, and PDF export remain excluded.
+- Final result approval, report-card generation, promotion, and academic analytics are handled in the results module. PDF export and student-facing result publication remain excluded.
+
+## Results, Report Cards And Progression
+
+- Submitted marks are processed into student results with subject marks, totals, averages, optional GPA, configurable ranking, pass/fail status, and promotion eligibility.
+- Results move through draft, submitted, reviewed, approved, and released states.
+- Report cards are generated only after release and store immutable snapshots of the school branding, student profile, attendance, comments, grading scale, assessment configuration, and subject results used at that time.
+- Released results cannot be edited directly or reprocessed back into draft.
+- Promotions create promotion and enrollment records for the next academic year without altering historical results.
+- Academic analytics return class averages, pass rates, subject performance, top students, students at risk, and aggregated teacher performance summaries.
 
 ## Super Admin Bootstrap
 
@@ -255,7 +277,7 @@ Milestone 2 originally used React Router 7, but npm audit reported a high-severi
 - No public registration.
 - No email delivery or password-reset email.
 - No MFA, social login, phone login, or deployment.
-- Staff profile expansion, enrollment history, full accounting, refunds, final result approval, report-card generation, result publication, promotion, PDF/Excel exports, file uploads, email, deployment, and non-finance dashboard widgets remain excluded.
+- Staff profile expansion, full accounting, refunds, public student result publication, alumni management, transcript export, PDF/Excel exports, file uploads, email, deployment, and non-finance dashboard widgets remain excluded.
 
 ## Security Status
 

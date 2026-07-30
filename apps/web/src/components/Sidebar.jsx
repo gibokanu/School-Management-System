@@ -18,6 +18,9 @@ export function Sidebar() {
   const canEnterMarks = user?.capabilities?.includes('marks:enter');
   const canReadAssessments = user?.capabilities?.includes('assessment:read');
   const canCorrectMarks = user?.capabilities?.includes('marks:correct');
+  const canSubmitResults = user?.capabilities?.includes('result:submit');
+  const canViewReportCards = user?.capabilities?.includes('reportcard:view');
+  const canExecutePromotion = user?.capabilities?.includes('promotion:execute');
 
   return (
     <aside className="sidebar" aria-label="Main navigation">
@@ -42,6 +45,10 @@ export function Sidebar() {
         {canEnterMarks ? <Link to="/academics/marks-entry">Marks Entry</Link> : null}
         {canReadAssessments ? <Link to="/academics/marks-review">Marks Review</Link> : null}
         {canCorrectMarks ? <Link to="/academics/marks-corrections">Marks Corrections</Link> : null}
+        {canSubmitResults ? <Link to="/academics/results">Results Workflow</Link> : null}
+        {canViewReportCards ? <Link to="/academics/report-cards">Report Cards</Link> : null}
+        {canExecutePromotion ? <Link to="/academics/progression">Academic Progression</Link> : null}
+        {canViewReportCards ? <Link to="/academics/analytics">Academic Analytics</Link> : null}
         {adminSections
           .filter((section) => user?.capabilities?.includes(section.capability))
           .map((section) => (

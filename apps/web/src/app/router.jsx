@@ -3,6 +3,8 @@ import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from '../components/AppShell.jsx';
 import { ProtectedRoute } from '../components/ProtectedRoute.jsx';
 import { AdminSetupPage } from '../routes/AdminSetupPage.jsx';
+import { AcademicAnalyticsPage } from '../routes/AcademicAnalyticsPage.jsx';
+import { AcademicProgressionPage } from '../routes/AcademicProgressionPage.jsx';
 import { AssessmentDefinitionsPage } from '../routes/AssessmentDefinitionsPage.jsx';
 import { AttendanceCorrectionsPage } from '../routes/AttendanceCorrectionsPage.jsx';
 import { AttendanceRegisterPage } from '../routes/AttendanceRegisterPage.jsx';
@@ -17,6 +19,8 @@ import { MarksEntryPage } from '../routes/MarksEntryPage.jsx';
 import { MarksReviewPage } from '../routes/MarksReviewPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
 import { PaymentsPage } from '../routes/PaymentsPage.jsx';
+import { ReportCardsPage } from '../routes/ReportCardsPage.jsx';
+import { ResultsWorkflowPage } from '../routes/ResultsWorkflowPage.jsx';
 import { StudentAdmissionsPage } from '../routes/StudentAdmissionsPage.jsx';
 import { StudentRecordsPage } from '../routes/StudentRecordsPage.jsx';
 import { ChangePasswordPage } from '../routes/ChangePasswordPage.jsx';
@@ -147,6 +151,38 @@ export function AppRouter() {
           element={
             <ProtectedRoute capability="marks:correct">
               <MarksCorrectionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="academics/results"
+          element={
+            <ProtectedRoute capability="result:submit">
+              <ResultsWorkflowPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="academics/report-cards"
+          element={
+            <ProtectedRoute capability="reportcard:view">
+              <ReportCardsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="academics/progression"
+          element={
+            <ProtectedRoute capability="promotion:execute">
+              <AcademicProgressionPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="academics/analytics"
+          element={
+            <ProtectedRoute capability="reportcard:view">
+              <AcademicAnalyticsPage />
             </ProtectedRoute>
           }
         />

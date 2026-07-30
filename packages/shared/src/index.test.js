@@ -30,6 +30,10 @@ describe('shared constants and schemas', () => {
     expect(CAPABILITIES.RECEIPT_VIEW).toBe('receipt:view');
     expect(CAPABILITIES.MARKS_ENTER).toBe('marks:enter');
     expect(CAPABILITIES.TEACHING_ASSIGNMENT_MANAGE).toBe('teaching-assignment:manage');
+    expect(CAPABILITIES.RESULT_REVIEW).toBe('result:review');
+    expect(CAPABILITIES.RESULT_RELEASE).toBe('result:release');
+    expect(CAPABILITIES.REPORT_CARD_VIEW).toBe('reportcard:view');
+    expect(CAPABILITIES.PROMOTION_EXECUTE).toBe('promotion:execute');
     expect(CURRENCIES.SSP).toBe('SSP');
     expect(new Set(ROLE_VALUES).size).toBe(ROLE_VALUES.length);
     expect(new Set(CAPABILITY_VALUES).size).toBe(CAPABILITY_VALUES.length);
@@ -45,7 +49,10 @@ describe('shared constants and schemas', () => {
     expect(getCapabilitiesForRole(ROLES.REGISTRAR)).toContain(CAPABILITIES.STUDENT_CREATE);
     expect(getCapabilitiesForRole(ROLES.TEACHER)).toContain(CAPABILITIES.ATTENDANCE_RECORD);
     expect(getCapabilitiesForRole(ROLES.TEACHER)).toContain(CAPABILITIES.MARKS_ENTER);
+    expect(getCapabilitiesForRole(ROLES.TEACHER)).toContain(CAPABILITIES.REPORT_CARD_VIEW);
     expect(getCapabilitiesForRole(ROLES.FINANCE_MANAGER)).toContain(CAPABILITIES.WAIVER_APPROVE);
+    expect(getCapabilitiesForRole(ROLES.ACADEMIC_ADMIN)).toContain(CAPABILITIES.RESULT_RELEASE);
+    expect(getCapabilitiesForRole(ROLES.ACADEMIC_ADMIN)).toContain(CAPABILITIES.PROMOTION_EXECUTE);
     expect(getCapabilitiesForRole(ROLES.CASHIER)).toContain(CAPABILITIES.PAYMENT_CREATE);
     expect(getCapabilitiesForRole(ROLES.SCHOOL_ADMIN)).toContain(
       CAPABILITIES.ASSESSMENT_CONFIG_MANAGE,

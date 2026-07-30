@@ -1,0 +1,11 @@
+import { CAPABILITIES } from '@ssms/shared';
+
+export const resultPolicies = Object.freeze({
+  read: CAPABILITIES.REPORT_CARD_VIEW,
+  submit: CAPABILITIES.RESULT_SUBMIT,
+  review: CAPABILITIES.RESULT_REVIEW,
+  approve: CAPABILITIES.RESULT_APPROVE,
+  release: CAPABILITIES.RESULT_RELEASE,
+  reportCard: CAPABILITIES.REPORT_CARD_GENERATE,
+  promotion: CAPABILITIES.PROMOTION_EXECUTE,
+});

@@ -2,7 +2,7 @@
 
 ## Milestone
 
-Milestone 7 - Assessments, Marks and Grading
+Milestone 8 - Results, Report Cards and Academic Progression
 
 ## Completed Items
 
@@ -45,6 +45,14 @@ Milestone 7 - Assessments, Marks and Grading
 - Marks correction history with before/after raw marks and calculated values.
 - Role-aware marks entry, review, correction, and academic administration frontend screens.
 - Audit events for teaching assignments, assessment definitions, marks save, marks submit, and marks corrections.
+- Result processing from submitted mark records with subject results, totals, averages, optional GPA, ranking, pass/fail status, and promotion eligibility.
+- Staged result workflow covering draft, submitted, reviewed, approved, and released states.
+- Report-card data snapshots with school branding settings, student profile, subject component marks, final marks, grades, remarks, comments, attendance summary, and promotion decision.
+- Immutable academic-history records for released report-card snapshots.
+- Promotion execution that creates promotion records and new enrollment records without rewriting historical student results.
+- Academic analytics for class averages, pass rates, subject performance, students at risk, top students, and aggregated teacher performance summaries.
+- Role-aware results workflow, report cards, academic progression, and academic analytics frontend screens.
+- Audit events for result submission, review, approval, release, report-card generation, and promotion execution.
 
 ## Setup Domain Architecture
 
@@ -64,6 +72,9 @@ Milestone 7 - Assessments, Marks and Grading
 - `apps/api/src/modules/assessments`: teaching assignment, assessment definition, marks routes, controller, service, models, validation schema, and policy.
 - Assessment controllers remain thin and delegate assignment checks, raw-mark validation, calculations, grading, submissions, and corrections to services.
 - Frontend assessment screens use `AssessmentDefinitionsPage`, `MarksEntryPage`, `MarksReviewPage`, and `MarksCorrectionsPage`.
+- `apps/api/src/modules/reports`: result workflow, report-card, promotion, academic-history, and analytics routes, controller, service, models, validation schema, and policy.
+- Report controllers remain thin and delegate released-result locks, workflow transitions, immutable snapshots, promotion records, and analytics to services.
+- Frontend report screens use `ResultsWorkflowPage`, `ReportCardsPage`, `AcademicProgressionPage`, and `AcademicAnalyticsPage`.
 
 ## Database Models And Indexes
 
@@ -86,6 +97,11 @@ Milestone 7 - Assessments, Marks and Grading
 - `TeachingAssignment`: unique teacher/year/term/class/stream/subject assignment.
 - `AssessmentDefinition`: unique school/year/term/class/subject/name assessment definition.
 - `MarkRecord`: unique student mark per assessment definition; school/subject/class/stream/status lookup.
+- `StudentResult`: unique result per student/year/term; school/class/stream/term/status lookup.
+- `ReportCard`: unique immutable report-card snapshot per student result.
+- `AcademicHistory`: unique immutable academic snapshot per student/year/term.
+- `PromotionRecord`: unique promotion decision per student result.
+- `EnrollmentRecord`: academic progression record for promoted, repeated, or conditionally promoted students.
 
 ## Status Rules
 
@@ -111,13 +127,18 @@ Milestone 7 - Assessments, Marks and Grading
 - Raw marks are preserved; calculated totals and grades are reproducible from stored assessment configuration and grading scale snapshots.
 - Raw marks cannot exceed the configured component maximum score.
 - Submitted marks are changed only through the correction workflow.
-- Final result approval, report-card generation, result publication, promotion, and PDF export are excluded.
+- Results move through draft, submitted, reviewed, approved, and released states.
+- Report cards can be generated only for released results.
+- Released results cannot be processed back into draft; future changes require an amendment workflow.
+- Generated report cards preserve the exact grading-scale and assessment-configuration snapshots used by the source marks.
+- Promotion creates new promotion and enrollment records without altering historical results.
+- Student-facing result visibility, alumni management, transcript export, and PDF export are excluded.
 
 ## Quality Gate Results
 
 - `npx prettier --check . --ignore-path .gitignore`: passed.
 - `npm run lint`: passed for API, web, and shared workspaces.
-- `npm run test`: passed with 83 tests across API, web, and shared workspaces.
+- `npm run test`: passed with 92 tests across API, web, and shared workspaces.
 - `npm run build`: passed for API import check, Vite production build, and shared package build check.
 - API import check: passed.
 - API startup check: passed against an in-memory MongoDB instance.
@@ -126,8 +147,8 @@ Milestone 7 - Assessments, Marks and Grading
 
 ## Scope Guard
 
-No staff profiles beyond users, enrollment history, full accounting, refunds, final result approval, report-card generation, result publication, promotion, PDF/Excel exports, file uploads, email, deployment, or non-finance dashboard widgets were implemented.
+No staff profiles beyond users, full accounting, refunds, public student result portal, alumni management, transcript export, PDF/Excel exports, file uploads, email, deployment, or non-finance dashboard widgets were implemented.
 
 ## Next Task
 
-Milestone 8 should implement final result approval workflow and report-card data foundations without PDF generation unless explicitly approved.
+After Milestone 8, the next implementation task should add PDF/Excel export foundations for approved modules or begin dashboard consolidation, depending on school-owner demo priorities.
