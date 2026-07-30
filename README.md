@@ -35,7 +35,7 @@ Roles are defined in `packages/shared`:
 
 Capabilities include:
 
-`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:read`, `student:create`, `student:update`, `student:archive`, `attendance:read`, `attendance:record`, `attendance:correct`, `fee:create`, `fee:update`, `payment:create`, `payment:record`, `payment:void`, `payment:refund`, `receipt:view`, `finance:reports`, `finance-adjustment:create`, `waiver:approve`, `result:submit`, `result:approve`, `result:reopen`, `report-card:generate`, `promotion:commit`, `audit-log:view`.
+`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `assessment:read`, `assessment:define`, `marks:enter`, `marks:submit`, `marks:correct`, `teaching-assignment:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:read`, `student:create`, `student:update`, `student:archive`, `attendance:read`, `attendance:record`, `attendance:correct`, `fee:create`, `fee:update`, `payment:create`, `payment:record`, `payment:void`, `payment:refund`, `receipt:view`, `finance:reports`, `finance-adjustment:create`, `waiver:approve`, `result:submit`, `result:approve`, `result:reopen`, `report-card:generate`, `promotion:commit`, `audit-log:view`.
 
 Backend middleware is the enforcement source. Frontend visibility is usability only.
 
@@ -129,6 +129,16 @@ Finance:
 - `GET /api/v1/finance/dashboard`
 - `GET /api/v1/finance/reports`
 
+Assessments and marks:
+
+- `GET|POST /api/v1/teaching-assignments`
+- `GET|POST /api/v1/assessment-definitions`
+- `PATCH /api/v1/assessment-definitions/:id`
+- `GET /api/v1/marks`
+- `POST /api/v1/marks/bulk`
+- `POST /api/v1/marks/submit`
+- `POST /api/v1/marks/:id/correct`
+
 ## School And Academic Setup
 
 - One school per deployment, with `schoolId` retained on related records for future multi-school migration.
@@ -171,6 +181,18 @@ Finance:
 - Waivers support partial and full waivers with approval reference and reason.
 - Finance dashboards and reports return data only: collections, outstanding balances, student statements, collection data, and fee ledgers.
 - Full accounting, refunds, PDF receipts, PDF statements, bank reconciliation, invoicing, tax handling, and external payment integrations are excluded.
+
+## Assessments, Marks And Grading
+
+- Assessment definitions connect academic year, term, class, stream, subject, assessment configuration, and grading scale.
+- Teaching assignments gate teacher marks entry by subject, class, stream, term, and academic year.
+- Bulk marks entry supports draft and submitted marks.
+- Raw component marks are preserved on every mark record.
+- Calculated totals, grades, remarks, component weights, assessment-configuration snapshot, and grading-scale snapshot are stored so calculations are reproducible from the configuration used at entry time.
+- Raw scores are validated against configured component maximum scores.
+- Missing, absent, and exempt component statuses are supported.
+- Marks corrections preserve before/after component marks and calculation history with reason and actor.
+- Final result approval, report-card generation, promotion, result publication, and PDF export remain excluded.
 
 ## Super Admin Bootstrap
 
@@ -233,7 +255,7 @@ Milestone 2 originally used React Router 7, but npm audit reported a high-severi
 - No public registration.
 - No email delivery or password-reset email.
 - No MFA, social login, phone login, or deployment.
-- Staff profile expansion, teacher assignments, enrollment history, full accounting, refunds, assessments, marks, results, report-card generation, promotion, PDF/Excel exports, file uploads, email, deployment, and non-finance dashboard widgets remain excluded.
+- Staff profile expansion, enrollment history, full accounting, refunds, final result approval, report-card generation, result publication, promotion, PDF/Excel exports, file uploads, email, deployment, and non-finance dashboard widgets remain excluded.
 
 ## Security Status
 

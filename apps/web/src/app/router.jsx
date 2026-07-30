@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { AppShell } from '../components/AppShell.jsx';
 import { ProtectedRoute } from '../components/ProtectedRoute.jsx';
 import { AdminSetupPage } from '../routes/AdminSetupPage.jsx';
+import { AssessmentDefinitionsPage } from '../routes/AssessmentDefinitionsPage.jsx';
 import { AttendanceCorrectionsPage } from '../routes/AttendanceCorrectionsPage.jsx';
 import { AttendanceRegisterPage } from '../routes/AttendanceRegisterPage.jsx';
 import { AttendanceSummaryPage } from '../routes/AttendanceSummaryPage.jsx';
@@ -11,6 +12,9 @@ import { FeeAccountsPage } from '../routes/FeeAccountsPage.jsx';
 import { FeeStructuresPage } from '../routes/FeeStructuresPage.jsx';
 import { FinanceDashboardPage } from '../routes/FinanceDashboardPage.jsx';
 import { LoginPage } from '../routes/LoginPage.jsx';
+import { MarksCorrectionsPage } from '../routes/MarksCorrectionsPage.jsx';
+import { MarksEntryPage } from '../routes/MarksEntryPage.jsx';
+import { MarksReviewPage } from '../routes/MarksReviewPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
 import { PaymentsPage } from '../routes/PaymentsPage.jsx';
 import { StudentAdmissionsPage } from '../routes/StudentAdmissionsPage.jsx';
@@ -111,6 +115,38 @@ export function AppRouter() {
           element={
             <ProtectedRoute capability="payment:create">
               <PaymentsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="academics/assessment-definitions"
+          element={
+            <ProtectedRoute capability="assessment:define">
+              <AssessmentDefinitionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="academics/marks-entry"
+          element={
+            <ProtectedRoute capability="marks:enter">
+              <MarksEntryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="academics/marks-review"
+          element={
+            <ProtectedRoute capability="assessment:read">
+              <MarksReviewPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="academics/marks-corrections"
+          element={
+            <ProtectedRoute capability="marks:correct">
+              <MarksCorrectionsPage />
             </ProtectedRoute>
           }
         />

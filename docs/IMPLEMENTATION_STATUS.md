@@ -2,7 +2,7 @@
 
 ## Milestone
 
-Milestone 6 - Student Fees and Payments
+Milestone 7 - Assessments, Marks and Grading
 
 ## Completed Items
 
@@ -35,6 +35,16 @@ Milestone 6 - Student Fees and Payments
 - Discount, waiver, and adjustment workflows with approval/reason metadata and audit logs.
 - Finance dashboard, student statement, collection data, outstanding balances, and fee ledger data reports.
 - Role-aware finance dashboard, fee structure, fee account, payment, and receipt frontend screens.
+- Teaching assignments for teacher subject/class/stream checks.
+- Assessment definitions linked to academic year, term, class, stream, subject, assessment configuration, and grading scale.
+- Bulk marks entry with draft and submitted statuses.
+- Raw component marks with missing, absent, and exempt handling.
+- Validation against configured component maximum scores.
+- Weighted totals, subject grades, and remarks using configured assessment weights and grading scales.
+- Reproducible calculation snapshots for assessment configuration and grading scale at marks entry time.
+- Marks correction history with before/after raw marks and calculated values.
+- Role-aware marks entry, review, correction, and academic administration frontend screens.
+- Audit events for teaching assignments, assessment definitions, marks save, marks submit, and marks corrections.
 
 ## Setup Domain Architecture
 
@@ -51,6 +61,9 @@ Milestone 6 - Student Fees and Payments
 - `apps/api/src/modules/fees`: finance routes, controller, service, models, validation schema, and policy.
 - Finance controllers remain thin and delegate ledger, receipt sequencing, overpayment, waiver, adjustment, and reporting rules to services.
 - Frontend finance screens use `FinanceDashboardPage`, `FeeStructuresPage`, `FeeAccountsPage`, and `PaymentsPage`.
+- `apps/api/src/modules/assessments`: teaching assignment, assessment definition, marks routes, controller, service, models, validation schema, and policy.
+- Assessment controllers remain thin and delegate assignment checks, raw-mark validation, calculations, grading, submissions, and corrections to services.
+- Frontend assessment screens use `AssessmentDefinitionsPage`, `MarksEntryPage`, `MarksReviewPage`, and `MarksCorrectionsPage`.
 
 ## Database Models And Indexes
 
@@ -70,6 +83,9 @@ Milestone 6 - Student Fees and Payments
 - `FeeLedgerEntry`: school/student/date lookup; school/term/type lookup; append-only balance source.
 - `Payment`: school/date and student lookup; posted-only immutable payment records.
 - `Receipt`: unique receipt number per school and unique receipt per payment.
+- `TeachingAssignment`: unique teacher/year/term/class/stream/subject assignment.
+- `AssessmentDefinition`: unique school/year/term/class/subject/name assessment definition.
+- `MarkRecord`: unique student mark per assessment definition; school/subject/class/stream/status lookup.
 
 ## Status Rules
 
@@ -91,12 +107,17 @@ Milestone 6 - Student Fees and Payments
 - Receipt numbers are unique, immutable, and generated from `School.receiptSettings`.
 - Payments, discounts, waivers, and credit adjustments cannot exceed the outstanding balance.
 - Ledger entries are append-only; no update/delete routes are exposed.
+- Teachers can enter marks only for assigned subject/class/stream contexts unless they have assignment management authority.
+- Raw marks are preserved; calculated totals and grades are reproducible from stored assessment configuration and grading scale snapshots.
+- Raw marks cannot exceed the configured component maximum score.
+- Submitted marks are changed only through the correction workflow.
+- Final result approval, report-card generation, result publication, promotion, and PDF export are excluded.
 
 ## Quality Gate Results
 
 - `npx prettier --check . --ignore-path .gitignore`: passed.
 - `npm run lint`: passed for API, web, and shared workspaces.
-- `npm run test`: passed with 73 tests across API, web, and shared workspaces.
+- `npm run test`: passed with 83 tests across API, web, and shared workspaces.
 - `npm run build`: passed for API import check, Vite production build, and shared package build check.
 - API import check: passed.
 - API startup check: passed against an in-memory MongoDB instance.
@@ -105,8 +126,8 @@ Milestone 6 - Student Fees and Payments
 
 ## Scope Guard
 
-No staff profiles beyond users, teacher assignments, enrollment history, full accounting, refunds, assessments, marks, result workflow, report-card generation, promotion, PDF/Excel exports, file uploads, email, deployment, or non-finance dashboard widgets were implemented.
+No staff profiles beyond users, enrollment history, full accounting, refunds, final result approval, report-card generation, result publication, promotion, PDF/Excel exports, file uploads, email, deployment, or non-finance dashboard widgets were implemented.
 
 ## Next Task
 
-Milestone 7 should implement assessments, marks entry, result approval workflow, and report-card data foundations without PDF generation unless explicitly approved.
+Milestone 8 should implement final result approval workflow and report-card data foundations without PDF generation unless explicitly approved.

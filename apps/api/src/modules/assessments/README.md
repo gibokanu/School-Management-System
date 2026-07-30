@@ -1,5 +1,7 @@
-# Assessments Module Placeholder
+# Assessments Module
 
-Reserved for assessments, marks, result workflow and approvals in a later milestone.
+Milestone 7 includes assessment definitions, teaching assignments, marks entry, bulk marks,
+draft/submitted marks, computed totals, grading, correction history, and audit logging.
 
-Do not add assessment or result business logic during Milestone 1.
+Still excluded: final result approval, report-card generation, promotion, result publication,
+PDF export, and final transcript workflows.

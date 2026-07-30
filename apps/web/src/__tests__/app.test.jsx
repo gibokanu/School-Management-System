@@ -9,6 +9,7 @@ import { AuthProvider } from '../app/auth.jsx';
 import { AuthContext } from '../app/auth-context.jsx';
 import { AppRouter } from '../app/router.jsx';
 import { apiRequest, setAccessToken, setSessionExpiredHandler } from '../api/client.js';
+import { AssessmentDefinitionsPage } from '../routes/AssessmentDefinitionsPage.jsx';
 import { AttendanceCorrectionsPage } from '../routes/AttendanceCorrectionsPage.jsx';
 import { AttendanceRegisterPage } from '../routes/AttendanceRegisterPage.jsx';
 import { AttendanceSummaryPage } from '../routes/AttendanceSummaryPage.jsx';
@@ -20,6 +21,9 @@ import { ProtectedRoute } from '../components/ProtectedRoute.jsx';
 import { AdminSetupPage } from '../routes/AdminSetupPage.jsx';
 import { DashboardPage } from '../routes/DashboardPage.jsx';
 import { LoginPage } from '../routes/LoginPage.jsx';
+import { MarksCorrectionsPage } from '../routes/MarksCorrectionsPage.jsx';
+import { MarksEntryPage } from '../routes/MarksEntryPage.jsx';
+import { MarksReviewPage } from '../routes/MarksReviewPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
 import { PaymentsPage } from '../routes/PaymentsPage.jsx';
 import { StudentAdmissionsPage } from '../routes/StudentAdmissionsPage.jsx';
@@ -57,6 +61,12 @@ const user = {
     'finance:reports',
     'finance-adjustment:create',
     'waiver:approve',
+    'assessment:read',
+    'assessment:define',
+    'marks:enter',
+    'marks:submit',
+    'marks:correct',
+    'teaching-assignment:manage',
   ],
   mustChangePassword: false,
   school: { name: 'Juba Demo Secondary School' },
@@ -205,6 +215,153 @@ describe('frontend foundation', () => {
     expect(screen.getByRole('link', { name: /fee structures/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /fee accounts/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /payments/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /assessment definitions/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /marks entry/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /marks review/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /marks corrections/i })).toBeInTheDocument();
+  });
+
+  it('assessment routes require the correct capabilities', () => {
+    renderWithAuth(
+      <AppRouter />,
+      {
+        status: 'authenticated',
+        isAuthenticated: true,
+        user: { ...user, capabilities: ['marks:enter'] },
+      },
+      ['/academics/assessment-definitions'],
+    );
+    expect(screen.getByRole('heading', { name: /unauthorized/i })).toBeInTheDocument();
+  });
+
+  it('assessment definitions page saves a definition', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { assessmentDefinitions: [] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        json: async () => ({ data: { assessmentDefinition: { id: 'def-1' } } }),
+      });
+    renderWithAuth(<AssessmentDefinitionsPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    for (const [label, value] of [
+      [/academicYearId/i, 'year-1'],
+      [/termId/i, 'term-1'],
+      [/classLevelId/i, 'class-1'],
+      [/streamId/i, 'stream-1'],
+      [/subjectId/i, 'subject-1'],
+      [/assessmentConfigurationId/i, 'config-1'],
+      [/gradingScaleId/i, 'scale-1'],
+    ]) {
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    }
+    await userEvent.click(screen.getByRole('button', { name: /save assessment definition/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/saved/i);
+  });
+
+  it('marks entry page saves bulk marks', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: { assessmentDefinitions: [{ id: 'def-1', name: 'English Term 1' }] },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { marks: [] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        json: async () => ({
+          data: { marks: [{ id: 'mark-1', calculation: { total: 80, grade: 'A' } }] },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: { marks: [{ id: 'mark-1', calculation: { total: 80, grade: 'A' } }] },
+        }),
+      });
+    renderWithAuth(<MarksEntryPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    expect(await screen.findByText(/English Term 1: def-1/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/assessment definition ID/i), {
+      target: { value: 'def-1' },
+    });
+    fireEvent.change(screen.getByLabelText(/student ID/i), { target: { value: 'student-1' } });
+    fireEvent.change(screen.getByLabelText(/coursework raw score/i), { target: { value: '32' } });
+    fireEvent.change(screen.getByLabelText(/exam raw score/i), { target: { value: '48' } });
+    await userEvent.click(screen.getByRole('button', { name: /save marks/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/saved 1 mark record/i);
+  });
+
+  it('marks review page displays computed grade and remark', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        data: {
+          marks: [
+            {
+              id: 'mark-1',
+              studentId: { firstName: 'Ayen' },
+              status: 'submitted',
+              calculation: { total: 80, grade: 'A', remark: 'Excellent' },
+            },
+          ],
+        },
+      }),
+    });
+    renderWithAuth(<MarksReviewPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    expect(await screen.findByRole('heading', { name: /ayen/i })).toBeInTheDocument();
+    expect(screen.getByText(/excellent/i)).toBeInTheDocument();
+  });
+
+  it('marks corrections page submits correction reason', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { marks: [{ id: 'mark-1', calculation: { grade: 'P' } }] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { mark: { id: 'mark-1' } } }),
+      });
+    renderWithAuth(<MarksCorrectionsPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    expect(await screen.findByText(/mark-1: P/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/mark ID/i), { target: { value: 'mark-1' } });
+    fireEvent.change(screen.getByLabelText(/coursework raw score/i), { target: { value: '30' } });
+    fireEvent.change(screen.getByLabelText(/exam raw score/i), { target: { value: '50' } });
+    await userEvent.click(screen.getByRole('button', { name: /save correction/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/correction saved/i);
   });
 
   it('finance routes require the correct capabilities', () => {
