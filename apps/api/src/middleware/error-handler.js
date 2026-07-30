@@ -7,6 +7,15 @@ export function errorHandler(error, _req, res, _next) {
     return res.status(422).json(validationErrorResponse(error));
   }
 
+  if (error.code === 11000) {
+    return res.status(409).json(
+      errorResponse({
+        code: 'DUPLICATE_RECORD',
+        message: 'A record with the same unique values already exists.',
+      }),
+    );
+  }
+
   const statusCode = error.statusCode ?? 500;
   return res.status(statusCode).json(
     errorResponse({

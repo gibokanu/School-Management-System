@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import { useAuth } from '../app/auth-context.jsx';
+import { adminSections } from '../routes/admin-config.js';
 
 export function Sidebar() {
   const { user } = useAuth();
@@ -12,6 +13,13 @@ export function Sidebar() {
       <nav>
         <Link to="/">Dashboard</Link>
         {canReadUsers ? <Link to="/users">Users</Link> : null}
+        {adminSections
+          .filter((section) => user?.capabilities?.includes(section.capability))
+          .map((section) => (
+            <Link key={section.path} to={section.path}>
+              {section.label}
+            </Link>
+          ))}
       </nav>
     </aside>
   );

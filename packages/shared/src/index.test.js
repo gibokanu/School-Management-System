@@ -19,6 +19,8 @@ describe('shared constants and schemas', () => {
   it('exposes canonical roles and capabilities', () => {
     expect(ROLES.SCHOOL_ADMIN).toBe('school_admin');
     expect(CAPABILITIES.PAYMENT_VOID).toBe('payment:void');
+    expect(CAPABILITIES.ACADEMIC_YEAR_CREATE).toBe('academic-year:create');
+    expect(CAPABILITIES.RECEIPT_SETTINGS_MANAGE).toBe('receipt-settings:manage');
     expect(CURRENCIES.SSP).toBe('SSP');
     expect(new Set(ROLE_VALUES).size).toBe(ROLE_VALUES.length);
     expect(new Set(CAPABILITY_VALUES).size).toBe(CAPABILITY_VALUES.length);
@@ -30,6 +32,11 @@ describe('shared constants and schemas', () => {
     expect(hasCapability(['student:create'], 'student:create')).toBe(true);
     expect(ROLE_CAPABILITIES[ROLES.SUPER_ADMIN]).toEqual(CAPABILITY_VALUES);
     expect(getCapabilitiesForRole(ROLES.SCHOOL_ADMIN)).toContain(CAPABILITIES.USER_CREATE);
+    expect(getCapabilitiesForRole(ROLES.SCHOOL_ADMIN)).toContain(
+      CAPABILITIES.ASSESSMENT_CONFIG_MANAGE,
+    );
+    expect(getCapabilitiesForRole(ROLES.ACADEMIC_ADMIN)).toContain(CAPABILITIES.TERM_ACTIVATE);
+    expect(getCapabilitiesForRole(ROLES.BURSAR_CASHIER)).not.toContain(CAPABILITIES.STREAM_CREATE);
     expect(roleHasCapability(ROLES.TEACHER, CAPABILITIES.PAYMENT_RECORD)).toBe(false);
   });
 

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,6 +11,7 @@ import { AppRouter } from '../app/router.jsx';
 import { apiRequest, setAccessToken, setSessionExpiredHandler } from '../api/client.js';
 import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
 import { ProtectedRoute } from '../components/ProtectedRoute.jsx';
+import { AdminSetupPage } from '../routes/AdminSetupPage.jsx';
 import { DashboardPage } from '../routes/DashboardPage.jsx';
 import { LoginPage } from '../routes/LoginPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
@@ -19,16 +21,43 @@ const user = {
   id: 'user-1',
   fullName: 'Admin User',
   role: 'school_admin',
-  capabilities: ['user:create', 'user:read'],
+  capabilities: [
+    'user:create',
+    'user:read',
+    'school:update',
+    'academic-year:create',
+    'term:create',
+    'class-level:create',
+    'stream:create',
+    'subject:create',
+    'grading-scale:manage',
+    'assessment-config:manage',
+    'receipt-settings:manage',
+    'report-card-settings:manage',
+  ],
   mustChangePassword: false,
   school: { name: 'Juba Demo Secondary School' },
 };
 
 function renderWithAuth(ui, value, initialEntries = ['/']) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <MemoryRouter initialEntries={initialEntries}>
-      <AuthContext.Provider value={value}>{ui}</AuthContext.Provider>
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={initialEntries}>
+        <AuthContext.Provider value={value}>{ui}</AuthContext.Provider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+function renderWithBrowser(ui, value) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AuthContext.Provider value={value}>{ui}</AuthContext.Provider>
+      </BrowserRouter>
+    </QueryClientProvider>,
   );
 }
 
@@ -76,21 +105,13 @@ describe('frontend foundation', () => {
 
   it('browser back and forward navigation works', async () => {
     window.history.pushState({}, '', '/');
-    render(
-      <BrowserRouter>
-        <AuthContext.Provider
-          value={{
-            status: 'authenticated',
-            isAuthenticated: true,
-            user,
-            logout: vi.fn(),
-            logoutAll: vi.fn(),
-          }}
-        >
-          <AppRouter />
-        </AuthContext.Provider>
-      </BrowserRouter>,
-    );
+    renderWithBrowser(<AppRouter />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+      logout: vi.fn(),
+      logoutAll: vi.fn(),
+    });
 
     await userEvent.click(screen.getByRole('link', { name: /users/i }));
     expect(await screen.findByRole('heading', { name: /users foundation/i })).toBeInTheDocument();
@@ -119,6 +140,71 @@ describe('frontend foundation', () => {
     expect(
       screen.queryByRole('heading', { name: /dashboard placeholder/i }),
     ).not.toBeInTheDocument();
+  });
+
+  it('setup routes require authentication', () => {
+    renderWithAuth(<AppRouter />, { status: 'anonymous', isAuthenticated: false }, [
+      '/administration/school',
+    ]);
+    expect(screen.getByRole('heading', { name: /sign in/i })).toBeInTheDocument();
+  });
+
+  it('unauthorized setup users see the unauthorized page', () => {
+    renderWithAuth(
+      <AppRouter />,
+      {
+        status: 'authenticated',
+        isAuthenticated: true,
+        user: { ...user, capabilities: [] },
+      },
+      ['/administration/school'],
+    );
+    expect(screen.getByRole('heading', { name: /unauthorized/i })).toBeInTheDocument();
+  });
+
+  it('role-aware administration navigation shows setup links', () => {
+    renderWithAuth(<AppRouter />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+      logout: vi.fn(),
+      logoutAll: vi.fn(),
+    });
+    expect(screen.getByRole('link', { name: /school/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /academic years/i })).toBeInTheDocument();
+  });
+
+  it('setup page shows loading, empty records and receipt preview', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        data: {
+          school: {
+            id: 'school-1',
+            name: 'Juba Demo Secondary School',
+            code: 'JDSS',
+            currency: 'SSP',
+          },
+          receiptPreview: 'JDSS-2026-T1-000001',
+        },
+      }),
+    });
+    renderWithAuth(<AdminSetupPage />, { status: 'authenticated', isAuthenticated: true, user }, [
+      '/administration/receipt-settings',
+    ]);
+    expect(screen.getByText(/loading setup records/i)).toBeInTheDocument();
+    expect(await screen.findByText(/preview: JDSS-2026-T1-000001/i)).toBeInTheDocument();
+    expect(screen.getByRole('article')).toHaveClass('record-card');
+  });
+
+  it('setup page shows error and retry states', async () => {
+    globalThis.fetch = vi.fn().mockRejectedValue(new Error('offline'));
+    renderWithAuth(<AdminSetupPage />, { status: 'authenticated', isAuthenticated: true, user }, [
+      '/administration/subjects',
+    ]);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/could not be loaded/i);
+    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
   });
 
   it('login validation works', async () => {

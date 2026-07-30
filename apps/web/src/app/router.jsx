@@ -2,12 +2,14 @@ import { Navigate, Route, Routes } from 'react-router';
 
 import { AppShell } from '../components/AppShell.jsx';
 import { ProtectedRoute } from '../components/ProtectedRoute.jsx';
+import { AdminSetupPage } from '../routes/AdminSetupPage.jsx';
 import { DashboardPage } from '../routes/DashboardPage.jsx';
 import { LoginPage } from '../routes/LoginPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
 import { ChangePasswordPage } from '../routes/ChangePasswordPage.jsx';
 import { UnauthorizedPage } from '../routes/UnauthorizedPage.jsx';
 import { UsersPlaceholderPage } from '../routes/UsersPlaceholderPage.jsx';
+import { adminSections } from '../routes/admin-config.js';
 
 export function AppRouter() {
   return (
@@ -31,6 +33,17 @@ export function AppRouter() {
             </ProtectedRoute>
           }
         />
+        {adminSections.map((section) => (
+          <Route
+            key={section.path}
+            path={section.path.slice(1)}
+            element={
+              <ProtectedRoute capability={section.capability}>
+                <AdminSetupPage />
+              </ProtectedRoute>
+            }
+          />
+        ))}
       </Route>
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
       <Route path="/not-found" element={<NotFoundPage />} />

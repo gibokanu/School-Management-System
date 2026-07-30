@@ -13,7 +13,7 @@ Do not modify the frozen planning documents.
 ## Architecture Summary
 
 - `apps/web`: React 19 + Vite frontend with React Router 8, session context, protected routes, login, logout, forced password change, and placeholder dashboard.
-- `apps/api`: Express + Mongoose API with authentication, refresh-token rotation, user-management foundation, RBAC middleware, auth auditing, and health/readiness routes.
+- `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, RBAC middleware, audit logging, and health/readiness routes.
 - `packages/shared`: Canonical roles, capabilities, role-capability mapping, validation helpers, and response envelope schemas.
 - `docs`: Implementation status.
 
@@ -35,7 +35,7 @@ Roles are defined in `packages/shared`:
 
 Capabilities include:
 
-`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `student:create`, `student:update`, `attendance:record`, `payment:record`, `payment:void`, `result:submit`, `result:approve`, `result:reopen`, `report-card:generate`, `promotion:commit`, `audit-log:view`.
+`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:create`, `student:update`, `attendance:record`, `payment:record`, `payment:void`, `result:submit`, `result:approve`, `result:reopen`, `report-card:generate`, `promotion:commit`, `audit-log:view`.
 
 Backend middleware is the enforcement source. Frontend visibility is usability only.
 
@@ -64,6 +64,48 @@ Health:
 
 - `GET /api/v1/health`
 - `GET /api/v1/readiness`
+
+Setup and academics:
+
+- `GET /api/v1/school`
+- `PATCH /api/v1/school`
+- `GET|POST /api/v1/academic-years`
+- `GET|PATCH /api/v1/academic-years/:id`
+- `POST /api/v1/academic-years/:id/activate`
+- `POST /api/v1/academic-years/:id/close`
+- `POST /api/v1/academic-years/:id/archive`
+- `GET|POST /api/v1/terms`
+- `GET|PATCH /api/v1/terms/:id`
+- `POST /api/v1/terms/:id/activate`
+- `POST /api/v1/terms/:id/close`
+- `POST /api/v1/terms/:id/archive`
+- `GET|POST /api/v1/class-levels`
+- `PATCH /api/v1/class-levels/:id`
+- `POST /api/v1/class-levels/:id/archive`
+- `GET|POST /api/v1/streams`
+- `PATCH /api/v1/streams/:id`
+- `POST /api/v1/streams/:id/archive`
+- `GET|POST /api/v1/subjects`
+- `GET|PATCH /api/v1/subjects/:id`
+- `POST /api/v1/subjects/:id/archive`
+- `GET|POST /api/v1/grading-scales`
+- `GET|PATCH /api/v1/grading-scales/:id`
+- `POST /api/v1/grading-scales/:id/activate`
+- `POST /api/v1/grading-scales/:id/archive`
+- `GET|POST /api/v1/assessment-configurations`
+- `PATCH /api/v1/assessment-configurations/:id`
+- `POST /api/v1/assessment-configurations/:id/activate`
+- `POST /api/v1/assessment-configurations/:id/archive`
+
+## School And Academic Setup
+
+- One school per deployment, with `schoolId` retained on related records for future multi-school migration.
+- School profile stores validated logo/stamp URLs, currency, local location hierarchy, receipt settings, grading/report-card settings, and academic settings.
+- Academic years support `planned`, `active`, `closed`, and `archived`; only one year can be active per school.
+- Terms must sit inside their academic year, cannot overlap, and allow only one active term per academic year.
+- Class levels initialize Senior 1 to Senior 4 only.
+- Streams, subjects, grading scales, and assessment configurations are archived instead of deleted.
+- Receipt and report-card settings are configuration only; no receipts or report cards are generated in this milestone.
 
 ## Super Admin Bootstrap
 
@@ -126,7 +168,7 @@ Milestone 2 originally used React Router 7, but npm audit reported a high-severi
 - No public registration.
 - No email delivery or password-reset email.
 - No MFA, social login, phone login, or deployment.
-- School academic setup, students, guardians, attendance, fees, assessments, report cards, promotion, PDF/Excel exports, and real dashboards remain excluded.
+- Students, guardians, attendance records, fee structures, payments, assessment/marks records, report-card generation, promotion, PDF/Excel exports, file uploads, teacher assignments, email, deployment, and real dashboards remain excluded.
 
 ## Security Status
 

@@ -1,0 +1,86 @@
+export const adminSections = [
+  {
+    path: '/administration/school',
+    label: 'School',
+    capability: 'school:update',
+    endpoint: '/school',
+    collectionKey: 'school',
+    fields: ['name', 'code', 'phone', 'email', 'currency'],
+  },
+  {
+    path: '/administration/academic-years',
+    label: 'Academic years',
+    capability: 'academic-year:create',
+    endpoint: '/academic-years',
+    collectionKey: 'academicYears',
+    fields: ['name', 'startDate', 'endDate'],
+  },
+  {
+    path: '/administration/terms',
+    label: 'Terms',
+    capability: 'term:create',
+    endpoint: '/terms',
+    collectionKey: 'terms',
+    fields: ['academicYearId', 'name', 'order', 'startDate', 'endDate'],
+  },
+  {
+    path: '/administration/class-levels',
+    label: 'Class levels',
+    capability: 'class-level:create',
+    endpoint: '/class-levels',
+    collectionKey: 'classLevels',
+    fields: ['name', 'code', 'order'],
+  },
+  {
+    path: '/administration/streams',
+    label: 'Streams',
+    capability: 'stream:create',
+    endpoint: '/streams',
+    collectionKey: 'streams',
+    fields: ['classLevelId', 'name', 'code', 'capacity'],
+  },
+  {
+    path: '/administration/subjects',
+    label: 'Subjects',
+    capability: 'subject:create',
+    endpoint: '/subjects',
+    collectionKey: 'subjects',
+    fields: ['code', 'name', 'isCore', 'applicableClassLevelIds'],
+  },
+  {
+    path: '/administration/grading-scales',
+    label: 'Grading scales',
+    capability: 'grading-scale:manage',
+    endpoint: '/grading-scales',
+    collectionKey: 'gradingScales',
+    fields: ['name', 'passMark', 'bands'],
+  },
+  {
+    path: '/administration/assessment-configurations',
+    label: 'Assessment configurations',
+    capability: 'assessment-config:manage',
+    endpoint: '/assessment-configurations',
+    collectionKey: 'assessmentConfigurations',
+    fields: ['name', 'components'],
+  },
+  {
+    path: '/administration/receipt-settings',
+    label: 'Receipt settings',
+    capability: 'receipt-settings:manage',
+    endpoint: '/school',
+    collectionKey: 'school',
+    fields: ['receiptPrefix', 'receiptPattern', 'sequencePadding'],
+  },
+  {
+    path: '/administration/report-card-settings',
+    label: 'Report-card settings',
+    capability: 'report-card-settings:manage',
+    endpoint: '/school',
+    collectionKey: 'school',
+    fields: ['footerText', 'signatureLabels'],
+  },
+];
+
+export function adminSectionFor(pathname) {
+  return adminSections.find((section) => section.path === pathname) ?? adminSections[0];
+}
