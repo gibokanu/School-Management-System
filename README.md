@@ -13,7 +13,7 @@ Do not modify the frozen planning documents.
 ## Architecture Summary
 
 - `apps/web`: React 19 + Vite frontend with React Router 8, session context, protected routes, login, logout, forced password change, and placeholder dashboard.
-- `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, people records, attendance management, finance, assessments, results, RBAC middleware, audit logging, and health/readiness routes.
+- `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, people records, attendance management, finance, assessments, results, platform operations, RBAC middleware, audit logging, and health/readiness routes.
 - `packages/shared`: Canonical roles, capabilities, role-capability mapping, validation helpers, and response envelope schemas.
 - `docs`: Implementation status.
 
@@ -35,7 +35,7 @@ Roles are defined in `packages/shared`:
 
 Capabilities include:
 
-`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `assessment:read`, `assessment:define`, `marks:enter`, `marks:submit`, `marks:correct`, `teaching-assignment:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:read`, `student:create`, `student:update`, `student:archive`, `attendance:read`, `attendance:record`, `attendance:correct`, `fee:create`, `fee:update`, `payment:create`, `payment:record`, `payment:void`, `payment:refund`, `receipt:view`, `finance:reports`, `finance-adjustment:create`, `waiver:approve`, `result:submit`, `result:review`, `result:approve`, `result:release`, `result:reopen`, `reportcard:view`, `report-card:generate`, `promotion:execute`, `promotion:commit`, `audit-log:view`.
+`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `assessment:read`, `assessment:define`, `marks:enter`, `marks:submit`, `marks:correct`, `teaching-assignment:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:read`, `student:create`, `student:update`, `student:archive`, `attendance:read`, `attendance:record`, `attendance:correct`, `fee:create`, `fee:update`, `payment:create`, `payment:record`, `payment:void`, `payment:refund`, `receipt:view`, `finance:reports`, `finance-adjustment:create`, `waiver:approve`, `result:submit`, `result:review`, `result:approve`, `result:release`, `result:reopen`, `reportcard:view`, `report-card:generate`, `promotion:execute`, `promotion:commit`, `dashboard:view`, `report:read`, `report:export`, `platform:admin`, `backup:manage`, `operations:view`, `audit-log:view`.
 
 Backend middleware is the enforcement source. Frontend visibility is usability only.
 
@@ -152,6 +152,23 @@ Results, report cards, and progression:
 - `GET /api/v1/academic-history`
 - `GET /api/v1/academic-analytics`
 
+Platform operations:
+
+- `GET /api/v1/platform/dashboard`
+- `GET /api/v1/platform/reports/:type`
+- `GET /api/v1/platform/reports/:type/export?format=csv|excel`
+- `GET|PATCH /api/v1/platform/config`
+- `GET /api/v1/platform/audit`
+- `GET /api/v1/platform/user-activity`
+- `GET /api/v1/platform/events`
+- `GET /api/v1/platform/health`
+- `GET|POST /api/v1/platform/backups`
+- `POST /api/v1/platform/restores`
+- `GET /api/v1/platform/config/export`
+- `POST /api/v1/platform/config/import`
+- `GET /api/v1/platform/validation`
+- `POST /api/v1/platform/rollover/preview`
+
 ## School And Academic Setup
 
 - One school per deployment, with `schoolId` retained on related records for future multi-school migration.
@@ -216,6 +233,16 @@ Results, report cards, and progression:
 - Promotions create promotion and enrollment records for the next academic year without altering historical results.
 - Academic analytics return class averages, pass rates, subject performance, top students, students at risk, and aggregated teacher performance summaries.
 
+## Reporting And Platform Operations
+
+- Executive dashboards expose role-specific operational focus text and KPIs for enrollment, attendance, collections, outstanding balances, pass rates, released results, promotions, and recent activity.
+- Reports support student enrollment, attendance, finance, academic performance, promotion, and audit activity with server-side filtering, pagination, and sorting.
+- Exports support CSV and Excel-compatible XML workbooks. PDF generation remains limited to report-card workflows.
+- Platform configuration covers feature flags, maintenance mode, and operational settings such as backup retention and export limits.
+- Audit search, user activity history, operational events, and health status are exposed through protected administration endpoints.
+- Backup initiation records local backup requests and history. Restore execution remains a placeholder pending approved operational procedures.
+- Rollover previews and data validation utilities assist administrators without mutating academic records.
+
 ## Super Admin Bootstrap
 
 Set temporary bootstrap variables, then run:
@@ -277,7 +304,7 @@ Milestone 2 originally used React Router 7, but npm audit reported a high-severi
 - No public registration.
 - No email delivery or password-reset email.
 - No MFA, social login, phone login, or deployment.
-- Staff profile expansion, full accounting, refunds, public student result publication, alumni management, transcript export, PDF/Excel exports, file uploads, email, deployment, and non-finance dashboard widgets remain excluded.
+- Staff profile expansion, full accounting, refunds, public student result publication, alumni management, transcript export, cloud backup integrations, automated restore execution, file uploads, email, deployment, and native mobile apps remain excluded.
 
 ## Security Status
 

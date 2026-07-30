@@ -34,6 +34,9 @@ describe('shared constants and schemas', () => {
     expect(CAPABILITIES.RESULT_RELEASE).toBe('result:release');
     expect(CAPABILITIES.REPORT_CARD_VIEW).toBe('reportcard:view');
     expect(CAPABILITIES.PROMOTION_EXECUTE).toBe('promotion:execute');
+    expect(CAPABILITIES.REPORT_EXPORT).toBe('report:export');
+    expect(CAPABILITIES.PLATFORM_ADMIN).toBe('platform:admin');
+    expect(CAPABILITIES.BACKUP_MANAGE).toBe('backup:manage');
     expect(CURRENCIES.SSP).toBe('SSP');
     expect(new Set(ROLE_VALUES).size).toBe(ROLE_VALUES.length);
     expect(new Set(CAPABILITY_VALUES).size).toBe(CAPABILITY_VALUES.length);
@@ -59,6 +62,9 @@ describe('shared constants and schemas', () => {
     );
     expect(getCapabilitiesForRole(ROLES.ACADEMIC_ADMIN)).toContain(CAPABILITIES.TERM_ACTIVATE);
     expect(getCapabilitiesForRole(ROLES.BURSAR_CASHIER)).not.toContain(CAPABILITIES.STREAM_CREATE);
+    expect(getCapabilitiesForRole(ROLES.SCHOOL_ADMIN)).toContain(CAPABILITIES.PLATFORM_ADMIN);
+    expect(getCapabilitiesForRole(ROLES.SCHOOL_ADMIN)).toContain(CAPABILITIES.BACKUP_MANAGE);
+    expect(getCapabilitiesForRole(ROLES.TEACHER)).toContain(CAPABILITIES.DASHBOARD_VIEW);
     expect(roleHasCapability(ROLES.TEACHER, CAPABILITIES.PAYMENT_RECORD)).toBe(false);
   });
 

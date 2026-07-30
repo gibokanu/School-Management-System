@@ -56,6 +56,23 @@ const schoolSchema = new mongoose.Schema(
       numberOfTerms: { type: Number, default: 3 },
       termNames: { type: [String], default: ['Term 1', 'Term 2', 'Term 3'] },
     },
+    featureFlags: {
+      reportingExports: { type: Boolean, default: true },
+      maintenanceMode: { type: Boolean, default: false },
+      gpa: { type: Boolean, default: false },
+      ranking: { type: Boolean, default: true },
+    },
+    maintenanceMode: {
+      enabled: { type: Boolean, default: false },
+      message: { type: String, trim: true },
+      scheduledFrom: { type: Date },
+      scheduledTo: { type: Date },
+    },
+    platformSettings: {
+      backupRetentionDays: { type: Number, default: 30 },
+      cacheTtlSeconds: { type: Number, default: 60 },
+      exportRowLimit: { type: Number, default: 10000 },
+    },
     status: {
       type: String,
       enum: ['active', 'disabled', 'archived'],

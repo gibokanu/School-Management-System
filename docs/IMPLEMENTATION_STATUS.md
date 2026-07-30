@@ -2,7 +2,7 @@
 
 ## Milestone
 
-Milestone 8 - Results, Report Cards and Academic Progression
+Milestone 9 - Reporting, Administration and Platform Operations
 
 ## Completed Items
 
@@ -53,6 +53,13 @@ Milestone 8 - Results, Report Cards and Academic Progression
 - Academic analytics for class averages, pass rates, subject performance, students at risk, top students, and aggregated teacher performance summaries.
 - Role-aware results workflow, report cards, academic progression, and academic analytics frontend screens.
 - Audit events for result submission, review, approval, release, report-card generation, and promotion execution.
+- Role-specific executive dashboard KPIs for enrollment, attendance, collections, outstanding balances, pass rates, released results, promotions, and recent activity.
+- Configurable report APIs for student enrollment, attendance, finance, academic performance, promotion, and audit activity.
+- CSV and Excel-compatible export endpoints for operational reports.
+- Platform configuration management for feature flags, maintenance mode, backup retention, cache TTL, and export row limits.
+- Audit search, user activity history, operational event logs, and system health dashboard.
+- Backup request initiation, backup history, restore workflow placeholder, configuration export/import, data validation utilities, and rollover preview.
+- Role-aware operational dashboard, reporting center, and platform operations frontend screens.
 
 ## Setup Domain Architecture
 
@@ -75,6 +82,9 @@ Milestone 8 - Results, Report Cards and Academic Progression
 - `apps/api/src/modules/reports`: result workflow, report-card, promotion, academic-history, and analytics routes, controller, service, models, validation schema, and policy.
 - Report controllers remain thin and delegate released-result locks, workflow transitions, immutable snapshots, promotion records, and analytics to services.
 - Frontend report screens use `ResultsWorkflowPage`, `ReportCardsPage`, `AcademicProgressionPage`, and `AcademicAnalyticsPage`.
+- `apps/api/src/modules/platform`: platform dashboard, reporting, export, admin configuration, audit search, events, health, backup, restore placeholder, validation, and rollover routes, controller, service, models, validation schema, and policy.
+- Platform controllers remain thin and delegate reporting aggregation, export serialization, backup placeholders, validation, and rollover preview logic to services.
+- Frontend platform screens use `OperationalDashboardPage`, `ReportingCenterPage`, and `PlatformAdminPage`.
 
 ## Database Models And Indexes
 
@@ -102,6 +112,8 @@ Milestone 8 - Results, Report Cards and Academic Progression
 - `AcademicHistory`: unique immutable academic snapshot per student/year/term.
 - `PromotionRecord`: unique promotion decision per student result.
 - `EnrollmentRecord`: academic progression record for promoted, repeated, or conditionally promoted students.
+- `BackupRecord`: school-scoped backup requests, backup history, and restore placeholders.
+- `OperationalEvent`: school-scoped operational event log for monitoring and administrative activity.
 
 ## Status Rules
 
@@ -133,12 +145,17 @@ Milestone 8 - Results, Report Cards and Academic Progression
 - Generated report cards preserve the exact grading-scale and assessment-configuration snapshots used by the source marks.
 - Promotion creates new promotion and enrollment records without altering historical results.
 - Student-facing result visibility, alumni management, transcript export, and PDF export are excluded.
+- Operational reports use server-side filters, pagination, sorting, and school scoping.
+- CSV and Excel exports reuse the same filtered report dataset.
+- Backup initiation records a request only; cloud backup execution is excluded.
+- Restore requests create placeholders only and do not modify data.
+- Rollover previews are read-only and do not create academic records.
 
 ## Quality Gate Results
 
 - `npx prettier --check . --ignore-path .gitignore`: passed.
 - `npm run lint`: passed for API, web, and shared workspaces.
-- `npm run test`: passed with 92 tests across API, web, and shared workspaces.
+- `npm run test`: passed with 100 tests across API, web, and shared workspaces.
 - `npm run build`: passed for API import check, Vite production build, and shared package build check.
 - API import check: passed.
 - API startup check: passed against an in-memory MongoDB instance.
@@ -147,8 +164,8 @@ Milestone 8 - Results, Report Cards and Academic Progression
 
 ## Scope Guard
 
-No staff profiles beyond users, full accounting, refunds, public student result portal, alumni management, transcript export, PDF/Excel exports, file uploads, email, deployment, or non-finance dashboard widgets were implemented.
+No staff profiles beyond users, full accounting, refunds, public student result portal, alumni management, transcript export, cloud backup execution, automated restore, file uploads, email, deployment, or native mobile apps were implemented.
 
 ## Next Task
 
-After Milestone 8, the next implementation task should add PDF/Excel export foundations for approved modules or begin dashboard consolidation, depending on school-owner demo priorities.
+After Milestone 9, the next implementation task should either add PDF report-card generation hardening or improve production deployment automation and seed/demo data tooling.

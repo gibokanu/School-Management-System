@@ -17,6 +17,7 @@ import { attendanceRouter } from './modules/attendance/routes/attendance.routes.
 import { assessmentRouter } from './modules/assessments/routes/assessment.routes.js';
 import { financeRouter } from './modules/fees/routes/finance.routes.js';
 import { peopleRouter } from './modules/people/routes/people.routes.js';
+import { platformRouter } from './modules/platform/routes/platform.routes.js';
 import { resultRouter } from './modules/reports/routes/result.routes.js';
 import { schoolRouter } from './modules/setup/routes/school.routes.js';
 
@@ -48,6 +49,7 @@ export function createApp() {
   app.use('/api/v1', assessmentRouter);
   app.use('/api/v1', financeRouter);
   app.use('/api/v1', resultRouter);
+  app.use('/api/v1', platformRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);
 

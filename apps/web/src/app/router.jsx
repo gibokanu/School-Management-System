@@ -18,8 +18,11 @@ import { MarksCorrectionsPage } from '../routes/MarksCorrectionsPage.jsx';
 import { MarksEntryPage } from '../routes/MarksEntryPage.jsx';
 import { MarksReviewPage } from '../routes/MarksReviewPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
+import { OperationalDashboardPage } from '../routes/OperationalDashboardPage.jsx';
 import { PaymentsPage } from '../routes/PaymentsPage.jsx';
+import { PlatformAdminPage } from '../routes/PlatformAdminPage.jsx';
 import { ReportCardsPage } from '../routes/ReportCardsPage.jsx';
+import { ReportingCenterPage } from '../routes/ReportingCenterPage.jsx';
 import { ResultsWorkflowPage } from '../routes/ResultsWorkflowPage.jsx';
 import { StudentAdmissionsPage } from '../routes/StudentAdmissionsPage.jsx';
 import { StudentRecordsPage } from '../routes/StudentRecordsPage.jsx';
@@ -183,6 +186,30 @@ export function AppRouter() {
           element={
             <ProtectedRoute capability="reportcard:view">
               <AcademicAnalyticsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="operations/dashboard"
+          element={
+            <ProtectedRoute capability="dashboard:view">
+              <OperationalDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="operations/reports"
+          element={
+            <ProtectedRoute capability="report:read">
+              <ReportingCenterPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="operations/platform"
+          element={
+            <ProtectedRoute capability="platform:admin">
+              <PlatformAdminPage />
             </ProtectedRoute>
           }
         />

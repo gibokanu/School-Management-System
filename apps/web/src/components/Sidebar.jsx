@@ -21,6 +21,9 @@ export function Sidebar() {
   const canSubmitResults = user?.capabilities?.includes('result:submit');
   const canViewReportCards = user?.capabilities?.includes('reportcard:view');
   const canExecutePromotion = user?.capabilities?.includes('promotion:execute');
+  const canViewDashboard = user?.capabilities?.includes('dashboard:view');
+  const canReadReports = user?.capabilities?.includes('report:read');
+  const canAdminPlatform = user?.capabilities?.includes('platform:admin');
 
   return (
     <aside className="sidebar" aria-label="Main navigation">
@@ -49,6 +52,9 @@ export function Sidebar() {
         {canViewReportCards ? <Link to="/academics/report-cards">Report Cards</Link> : null}
         {canExecutePromotion ? <Link to="/academics/progression">Academic Progression</Link> : null}
         {canViewReportCards ? <Link to="/academics/analytics">Academic Analytics</Link> : null}
+        {canViewDashboard ? <Link to="/operations/dashboard">Executive Dashboard</Link> : null}
+        {canReadReports ? <Link to="/operations/reports">Reporting Center</Link> : null}
+        {canAdminPlatform ? <Link to="/operations/platform">Platform Operations</Link> : null}
         {adminSections
           .filter((section) => user?.capabilities?.includes(section.capability))
           .map((section) => (

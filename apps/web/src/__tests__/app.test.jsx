@@ -27,8 +27,11 @@ import { MarksCorrectionsPage } from '../routes/MarksCorrectionsPage.jsx';
 import { MarksEntryPage } from '../routes/MarksEntryPage.jsx';
 import { MarksReviewPage } from '../routes/MarksReviewPage.jsx';
 import { NotFoundPage } from '../routes/NotFoundPage.jsx';
+import { OperationalDashboardPage } from '../routes/OperationalDashboardPage.jsx';
 import { PaymentsPage } from '../routes/PaymentsPage.jsx';
+import { PlatformAdminPage } from '../routes/PlatformAdminPage.jsx';
 import { ReportCardsPage } from '../routes/ReportCardsPage.jsx';
+import { ReportingCenterPage } from '../routes/ReportingCenterPage.jsx';
 import { ResultsWorkflowPage } from '../routes/ResultsWorkflowPage.jsx';
 import { StudentAdmissionsPage } from '../routes/StudentAdmissionsPage.jsx';
 import { StudentRecordsPage } from '../routes/StudentRecordsPage.jsx';
@@ -78,6 +81,13 @@ const user = {
     'reportcard:view',
     'report-card:generate',
     'promotion:execute',
+    'dashboard:view',
+    'report:read',
+    'report:export',
+    'platform:admin',
+    'backup:manage',
+    'operations:view',
+    'audit-log:view',
   ],
   mustChangePassword: false,
   school: { name: 'Juba Demo Secondary School' },
@@ -234,6 +244,9 @@ describe('frontend foundation', () => {
     expect(screen.getByRole('link', { name: /report cards/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /academic progression/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /academic analytics/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /executive dashboard/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /reporting center/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /platform operations/i })).toBeInTheDocument();
   });
 
   it('assessment routes require the correct capabilities', () => {
@@ -753,6 +766,135 @@ describe('frontend foundation', () => {
     });
     expect(await screen.findByText(/100%/i)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /english/i })).toBeInTheDocument();
+  });
+
+  it('operations routes require the correct capabilities', () => {
+    renderWithAuth(
+      <AppRouter />,
+      {
+        status: 'authenticated',
+        isAuthenticated: true,
+        user: { ...user, capabilities: ['report:read'] },
+      },
+      ['/operations/platform'],
+    );
+    expect(screen.getByRole('heading', { name: /unauthorized/i })).toBeInTheDocument();
+  });
+
+  it('operational dashboard page displays KPI cards', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        data: {
+          dashboard: {
+            focus: 'School configuration and all school KPIs.',
+            kpis: {
+              enrollment: 120,
+              attendancePercentage: 94,
+              collections: 5000,
+              outstandingBalances: 700,
+              passRate: 88,
+              releasedResults: 110,
+            },
+            recentActivity: [{ id: 'audit-1', action: 'LOGIN_SUCCESS', entityType: 'Auth' }],
+          },
+        },
+      }),
+    });
+    renderWithAuth(<OperationalDashboardPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    expect(await screen.findByText(/120/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /login_success/i })).toBeInTheDocument();
+  });
+
+  it('reporting center lists report rows and requests exports', async () => {
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            report: {
+              columns: ['admissionNumber', 'firstName', 'status'],
+              rows: [
+                {
+                  id: 'student-1',
+                  admissionNumber: 'ADM-100',
+                  firstName: 'Ayen',
+                  status: 'active',
+                },
+              ],
+            },
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => null,
+      });
+    renderWithAuth(<ReportingCenterPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    expect(await screen.findByRole('heading', { name: /adm-100/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /export csv/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/csv export prepared/i);
+  });
+
+  it('platform admin page updates configuration and initiates backup', async () => {
+    globalThis.fetch = vi.fn(async (url, options = {}) => {
+      if (url.includes('/platform/health')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ data: { health: { status: 'healthy', database: 'connected' } } }),
+        };
+      }
+      if (url.includes('/platform/backups') && options.method === 'POST') {
+        return {
+          ok: true,
+          status: 201,
+          json: async () => ({ data: { backup: { id: 'backup-1', status: 'queued' } } }),
+        };
+      }
+      if (url.includes('/platform/backups')) {
+        return { ok: true, status: 200, json: async () => ({ data: { backups: [] } }) };
+      }
+      if (url.includes('/platform/config') && options.method === 'PATCH') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            data: { config: { platformSettings: { backupRetentionDays: 45 } } },
+          }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { config: { featureFlags: { reportingExports: true } } } }),
+      };
+    });
+    renderWithAuth(<PlatformAdminPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    expect(await screen.findByText(/connected/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/backupRetentionDays/i), { target: { value: '45' } });
+    await userEvent.click(screen.getByRole('button', { name: /save platform configuration/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/configuration saved/i);
+    await userEvent.click(screen.getByRole('button', { name: /initiate backup/i }));
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(/backup request queued/i),
+    );
   });
 
   it('attendance summary page displays percentage metrics', async () => {
