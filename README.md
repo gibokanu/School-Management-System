@@ -1,333 +1,306 @@
 # Secondary School Management System
 
-Version 1.0 Release Candidate foundation for a South Sudan secondary school management system.
+[![Release](https://img.shields.io/badge/release-v1.0.0--rc1-blue)](https://github.com/Jur815/School-Management-System/releases/tag/v1.0.0-rc1)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.22.0-339933)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/react-19.2.7-61dafb)](https://react.dev/)
+[![MongoDB](https://img.shields.io/badge/database-MongoDB-47A248)](https://www.mongodb.com/)
+[![Tests](https://img.shields.io/badge/tests-104%20passing-brightgreen)](#testing)
+[![License](https://img.shields.io/badge/license-pending-lightgrey)](#license)
 
-## Frozen Implementation Baseline
+> A modern Secondary School Management System built with React, Node.js, Express, and MongoDB for South Sudan and other African education systems.
 
-- `Secondary_School_Management_System_MVP_Planning_v1.0`
-- `Secondary_School_Management_System_Software_Design_Specification_v1.2_Final`
-- `Secondary_School_Management_System_UI_Prototype_Guide_v1.1_Final`
+## Project Overview
 
-Do not modify the frozen planning documents.
+The Secondary School Management System is a production-hardened MVP for managing the core operations of a secondary school. Version `v1.0.0-rc1` is feature-complete for controlled pilot deployment and focuses on school setup, admissions, attendance, student fees, assessments, result workflows, report cards, promotion, dashboards, reporting, RBAC, audit logging, backup/restore utilities, and operational documentation.
 
-## Architecture Summary
+The system is designed for the South Sudan market first, with support for Senior 1 to Senior 4, local school configuration, SSP/USD currency configuration, term-based workflows, receipt numbering, and realistic South Sudan demo data.
 
-- `apps/web`: React 19 + Vite frontend with React Router 8, session context, protected routes, login, logout, forced password change, role-aware navigation, executive dashboard, and offline draft preservation for attendance and marks.
-- `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, people records, attendance management, finance, assessments, results, platform operations, RBAC middleware, audit logging, and health/readiness routes.
-- `packages/shared`: Canonical roles, capabilities, role-capability mapping, validation helpers, and response envelope schemas.
-- `docs`: Implementation status, deployment, operations, backup/recovery, API reference, installation and role guides.
+## Key Features
 
-## Authentication Architecture
+- School profile setup, receipt settings, report-card settings, academic settings, and feature flags
+- Academic years, terms, Senior 1 to Senior 4, classes, streams, subjects, grading scales, and assessment configurations
+- Student admissions, student records, guardians, user/staff access, and school-scoped records
+- Daily attendance registers, class/stream attendance, corrections, summaries, and attendance percentages
+- Fee structures, student fee accounts, ledger-derived balances, payments, discounts, waivers, immutable receipts, and finance reports
+- Payment idempotency using `Idempotency-Key` to prevent duplicate receipts after retries
+- Assessment definitions, marks entry, bulk marks, draft/submitted marks, grading snapshots, and correction history
+- Result processing, staged approval workflow, released report-card snapshots, academic history, and promotion records
+- Executive dashboard, role-aware navigation, reporting center, CSV/Excel-compatible exports, audit search, and platform operations
+- Attendance and marks local draft preservation for intermittent connectivity
+- Structured startup diagnostics, health/readiness endpoints, backup/restore scripts, and demo-data verification
 
-- Email/password login only. Phone numbers may be stored but are not login identifiers.
-- Access tokens are short-lived JWTs and are held in frontend memory only.
-- Refresh tokens are random opaque values stored as SHA-256 hashes in MongoDB and delivered to browsers through an HTTP-only cookie.
-- Refresh rotates tokens on every successful use. Reuse of a revoked/replaced token revokes the token family and records `TOKEN_REUSE_DETECTED`.
-- Logout revokes the current refresh token. Logout-all revokes all active refresh tokens for the user.
-- Password change requires the current password, enforces strength rules, prevents reuse, and revokes existing sessions.
-- Cookie-backed auth mutation routes use credentialed CORS restricted to `CLIENT_URL`, SameSite cookies, and a production origin check.
+## System Architecture
 
-## RBAC Model
-
-Roles are defined in `packages/shared`:
-
-`super_admin`, `school_admin`, `headteacher`, `registrar`, `bursar_cashier`, `bursar`, `cashier`, `finance_manager`, `academic_admin`, `teacher`, `class_teacher`.
-
-Capabilities include:
-
-`user:create`, `user:read`, `user:update`, `user:disable`, `role:assign`, `school:read`, `school:update`, `academic-year:create`, `academic-year:update`, `academic-year:activate`, `term:create`, `term:update`, `term:activate`, `class-level:create`, `class-level:update`, `stream:create`, `stream:update`, `subject:create`, `subject:update`, `grading-scale:manage`, `assessment-config:manage`, `assessment:read`, `assessment:define`, `marks:enter`, `marks:submit`, `marks:correct`, `teaching-assignment:manage`, `receipt-settings:manage`, `report-card-settings:manage`, `student:read`, `student:create`, `student:update`, `student:archive`, `attendance:read`, `attendance:record`, `attendance:correct`, `fee:create`, `fee:update`, `payment:create`, `payment:record`, `payment:void`, `payment:refund`, `receipt:view`, `finance:reports`, `finance-adjustment:create`, `waiver:approve`, `result:submit`, `result:review`, `result:approve`, `result:release`, `result:reopen`, `reportcard:view`, `report-card:generate`, `promotion:execute`, `promotion:commit`, `dashboard:view`, `report:read`, `report:export`, `platform:admin`, `backup:manage`, `operations:view`, `audit-log:view`.
-
-Backend middleware is the enforcement source. Frontend visibility is usability only.
-
-## API Routes
-
-Auth:
-
-- `POST /api/v1/auth/login`
-- `POST /api/v1/auth/refresh`
-- `POST /api/v1/auth/logout`
-- `POST /api/v1/auth/logout-all`
-- `GET /api/v1/auth/me`
-- `PATCH /api/v1/auth/change-password`
-
-Users:
-
-- `GET /api/v1/users`
-- `GET /api/v1/users/:id`
-- `POST /api/v1/users`
-- `PATCH /api/v1/users/:id`
-- `POST /api/v1/users/:id/disable`
-- `POST /api/v1/users/:id/enable`
-- `POST /api/v1/users/:id/reset-password`
-
-Health:
-
-- `GET /api/v1/health`
-- `GET /api/v1/readiness`
-
-Setup and academics:
-
-- `GET /api/v1/school`
-- `PATCH /api/v1/school`
-- `GET|POST /api/v1/academic-years`
-- `GET|PATCH /api/v1/academic-years/:id`
-- `POST /api/v1/academic-years/:id/activate`
-- `POST /api/v1/academic-years/:id/close`
-- `POST /api/v1/academic-years/:id/archive`
-- `GET|POST /api/v1/terms`
-- `GET|PATCH /api/v1/terms/:id`
-- `POST /api/v1/terms/:id/activate`
-- `POST /api/v1/terms/:id/close`
-- `POST /api/v1/terms/:id/archive`
-- `GET|POST /api/v1/class-levels`
-- `PATCH /api/v1/class-levels/:id`
-- `POST /api/v1/class-levels/:id/archive`
-- `GET|POST /api/v1/streams`
-- `PATCH /api/v1/streams/:id`
-- `POST /api/v1/streams/:id/archive`
-- `GET|POST /api/v1/subjects`
-- `GET|PATCH /api/v1/subjects/:id`
-- `POST /api/v1/subjects/:id/archive`
-- `GET|POST /api/v1/grading-scales`
-- `GET|PATCH /api/v1/grading-scales/:id`
-- `POST /api/v1/grading-scales/:id/activate`
-- `POST /api/v1/grading-scales/:id/archive`
-- `GET|POST /api/v1/assessment-configurations`
-- `PATCH /api/v1/assessment-configurations/:id`
-- `POST /api/v1/assessment-configurations/:id/activate`
-- `POST /api/v1/assessment-configurations/:id/archive`
-
-People:
-
-- `GET|POST /api/v1/guardians`
-- `PATCH /api/v1/guardians/:id`
-- `GET /api/v1/students`
-- `POST /api/v1/students/admissions`
-- `GET|PATCH /api/v1/students/:id`
-- `POST /api/v1/students/:id/archive`
-
-Attendance:
-
-- `GET /api/v1/attendance`
-- `GET /api/v1/attendance/summary`
-- `POST /api/v1/attendance/bulk`
-- `POST /api/v1/attendance/:id/correct`
-
-Finance:
-
-- `GET|POST /api/v1/finance/fee-structures`
-- `PATCH /api/v1/finance/fee-structures/:id`
-- `POST /api/v1/finance/fee-assignments`
-- `POST /api/v1/finance/charges`
-- `GET /api/v1/finance/accounts`
-- `GET /api/v1/finance/students/:studentId/statement`
-- `POST /api/v1/finance/payments`
-- `GET /api/v1/finance/receipts`
-- `POST /api/v1/finance/discounts`
-- `POST /api/v1/finance/waivers`
-- `POST /api/v1/finance/adjustments`
-- `GET /api/v1/finance/dashboard`
-- `GET /api/v1/finance/reports`
-
-Assessments and marks:
-
-- `GET|POST /api/v1/teaching-assignments`
-- `GET|POST /api/v1/assessment-definitions`
-- `PATCH /api/v1/assessment-definitions/:id`
-- `GET /api/v1/marks`
-- `POST /api/v1/marks/bulk`
-- `POST /api/v1/marks/submit`
-- `POST /api/v1/marks/:id/correct`
-
-Results, report cards, and progression:
-
-- `GET /api/v1/results`
-- `POST /api/v1/results/process`
-- `POST /api/v1/results/:id/submit`
-- `POST /api/v1/results/:id/review`
-- `POST /api/v1/results/:id/approve`
-- `POST /api/v1/results/:id/release`
-- `POST /api/v1/report-cards/:id/generate`
-- `POST /api/v1/promotions/execute`
-- `GET /api/v1/academic-history`
-- `GET /api/v1/academic-analytics`
-
-Platform operations:
-
-- `GET /api/v1/platform/dashboard`
-- `GET /api/v1/platform/reports/:type`
-- `GET /api/v1/platform/reports/:type/export?format=csv|excel`
-- `GET|PATCH /api/v1/platform/config`
-- `GET /api/v1/platform/audit`
-- `GET /api/v1/platform/user-activity`
-- `GET /api/v1/platform/events`
-- `GET /api/v1/platform/health`
-- `GET|POST /api/v1/platform/backups`
-- `POST /api/v1/platform/restores`
-- `GET /api/v1/platform/config/export`
-- `POST /api/v1/platform/config/import`
-- `GET /api/v1/platform/validation`
-- `POST /api/v1/platform/rollover/preview`
-
-## Release Candidate Operations
-
-Milestone 10 prepares the app as `1.0.0-rc1`. The v1.0 feature set, API contracts, database schema and RBAC capabilities are frozen.
-
-Release scripts:
-
-```bash
-npm run seed:demo
-npm run backup:create --workspace apps/api -- --out ./backups/ssms-backup.json
-npm run backup:verify
-npm run restore:verify
+```text
+React + Vite Web App
+        |
+        | REST / JSON over HTTPS
+        v
+Express API
+        |
+        | Controllers, services, validation, RBAC, audit logging
+        v
+Business Modules
+        |
+        | Mongoose models and indexes
+        v
+MongoDB
 ```
 
-Operational documents:
+The repository uses a modular monolith architecture. Backend domains are separated by module while sharing authentication, RBAC, audit logging, environment validation, response envelopes, and database connection utilities.
 
-- [Deployment Guide](./docs/DEPLOYMENT_GUIDE.md)
-- [Backup & Recovery Guide](./docs/BACKUP_RECOVERY_GUIDE.md)
-- [Production Operations Guide](./docs/PRODUCTION_OPERATIONS_GUIDE.md)
-- [Environment Variables Guide](./docs/ENVIRONMENT_VARIABLES_GUIDE.md)
-- [API Reference](./docs/API_REFERENCE.md)
-- [Installation Guide](./docs/INSTALLATION_GUIDE.md)
+## Technology Stack
 
-## School And Academic Setup
+| Layer          | Technology                                                         |
+| -------------- | ------------------------------------------------------------------ |
+| Frontend       | React 19, Vite 8, React Router 8, TanStack Query                   |
+| Backend        | Node.js, Express, Mongoose                                         |
+| Database       | MongoDB                                                            |
+| Authentication | JWT access tokens, opaque refresh tokens, HTTP-only refresh cookie |
+| Authorization  | Role-based access control with shared capabilities                 |
+| Validation     | Zod                                                                |
+| Testing        | Vitest, Supertest, Testing Library, MongoDB Memory Server          |
+| Tooling        | npm workspaces, ESLint, Prettier                                   |
 
-- One school per deployment, with `schoolId` retained on related records for future multi-school migration.
-- School profile stores validated logo/stamp URLs, currency, local location hierarchy, receipt settings, grading/report-card settings, and academic settings.
-- Academic years support `planned`, `active`, `closed`, and `archived`; only one year can be active per school.
-- Terms must sit inside their academic year, cannot overlap, and allow only one active term per academic year.
-- Class levels initialize Senior 1 to Senior 4 only.
-- Streams, subjects, grading scales, and assessment configurations are archived instead of deleted.
-- Receipt and report-card settings are configuration only; no receipts or report cards are generated in this milestone.
+## Screenshots
 
-## Student Admissions And Records
+Screenshots are not yet committed. Recommended screenshots for the next polish pass:
 
-- Student admissions create a school-scoped student record with admission number, demographics, current class level, current stream, and at least one guardian.
-- Guardians are school-scoped records and may be created separately or inline during admission.
-- Admission numbers are unique per school.
-- Class and stream references are validated against the same school, and the stream must belong to the selected class level.
-- Students can be listed, viewed, updated, and archived. Deletion is intentionally not exposed.
-- This milestone stores only the current student placement. Enrollment history, promotions, fees, attendance, marks, and report-card generation remain separate future milestones.
+- Login
+- Executive Dashboard
+- Student Admissions
+- Attendance Register
+- Payments and Receipts
+- Marks Entry
+- Results Workflow
+- Report Card
+- Reporting Center
+- Platform Operations
 
-## Attendance Management
+## User Roles
 
-- Daily attendance is recorded per student, school, class level, stream, and date.
-- Supported statuses are `present`, `absent`, `late`, `excused`, and `sick`.
-- Bulk marking allows a teacher or administrator to submit a class/stream register in one request.
-- One attendance record is stored per student per school day; repeat bulk marking updates that daily record.
-- Corrections are handled through a separate endpoint, require `attendance:correct`, store a correction reason, and append correction history.
-- Summaries return daily or term-level totals and attendance percentages. `present` and `late` count as attended for percentage calculations.
-- Attendance screens include daily register, summaries, and correction workflow pages.
+The system includes the following roles:
 
-## Student Fees And Payments
+| Role              | Typical responsibility                               |
+| ----------------- | ---------------------------------------------------- |
+| `super_admin`     | Platform-wide administration                         |
+| `school_admin`    | School configuration, users, operations              |
+| `headteacher`     | Result approval, academic oversight, school KPIs     |
+| `academic_admin`  | Assessments, marks review, result workflow           |
+| `registrar`       | Admissions and student records                       |
+| `bursar`          | Fee structures, balances, finance reports            |
+| `cashier`         | Payment entry and receipts                           |
+| `finance_manager` | Finance oversight and reporting                      |
+| `teacher`         | Attendance and marks entry                           |
+| `class_teacher`   | Class-level attendance, reports, progression support |
 
-- Fee structures support academic year, optional term, class level, effective dates, required fees, optional fees, one-time fees, recurring fees, and custom school charges.
-- Every admitted student receives a student fee account automatically.
-- Student balances are derived from append-only ledger entries; balances are not stored as independent mutable fields.
-- Ledger entries cover opening balances, charges, payments, discounts, waivers, and adjustments.
-- Payments support cash, bank, mobile money, scholarship, and adjustment methods.
-- Partial payments and multiple installments are supported. Overpayments are rejected.
-- Receipts are generated from school receipt settings, unique per school, immutable after issue, and never reused.
-- Discounts support percentage or fixed amounts with staff child, scholarship, and special approval reasons.
-- Waivers support partial and full waivers with approval reference and reason.
-- Finance dashboards and reports return data only: collections, outstanding balances, student statements, collection data, and fee ledgers.
-- Full accounting, refunds, PDF receipts, PDF statements, bank reconciliation, invoicing, tax handling, and external payment integrations are excluded.
+Backend middleware is the enforcement source. Frontend visibility is for usability only.
 
-## Assessments, Marks And Grading
+## Installation Guide
 
-- Assessment definitions connect academic year, term, class, stream, subject, assessment configuration, and grading scale.
-- Teaching assignments gate teacher marks entry by subject, class, stream, term, and academic year.
-- Bulk marks entry supports draft and submitted marks.
-- Raw component marks are preserved on every mark record.
-- Calculated totals, grades, remarks, component weights, assessment-configuration snapshot, and grading-scale snapshot are stored so calculations are reproducible from the configuration used at entry time.
-- Raw scores are validated against configured component maximum scores.
-- Missing, absent, and exempt component statuses are supported.
-- Marks corrections preserve before/after component marks and calculation history with reason and actor.
-- Final result approval, report-card generation, promotion, and academic analytics are handled in the results module. PDF export and student-facing result publication remain excluded.
+### Prerequisites
 
-## Results, Report Cards And Progression
+- Node.js `>=22.22.0`
+- npm
+- MongoDB database
 
-- Submitted marks are processed into student results with subject marks, totals, averages, optional GPA, configurable ranking, pass/fail status, and promotion eligibility.
-- Results move through draft, submitted, reviewed, approved, and released states.
-- Report cards are generated only after release and store immutable snapshots of the school branding, student profile, attendance, comments, grading scale, assessment configuration, and subject results used at that time.
-- Released results cannot be edited directly or reprocessed back into draft.
-- Promotions create promotion and enrollment records for the next academic year without altering historical results.
-- Academic analytics return class averages, pass rates, subject performance, top students, students at risk, and aggregated teacher performance summaries.
+### Local Setup
 
-## Reporting And Platform Operations
+```bash
+git clone https://github.com/Jur815/School-Management-System.git
+cd School-Management-System
+npm install
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+npm run dev
+```
 
-- Executive dashboards expose role-specific operational focus text and KPIs for enrollment, attendance, collections, outstanding balances, pass rates, released results, promotions, and recent activity.
-- Reports support student enrollment, attendance, finance, academic performance, promotion, and audit activity with server-side filtering, pagination, and sorting.
-- Exports support CSV and Excel-compatible XML workbooks. PDF generation remains limited to report-card workflows.
-- Platform configuration covers feature flags, maintenance mode, and operational settings such as backup retention and export limits.
-- Audit search, user activity history, operational events, and health status are exposed through protected administration endpoints.
-- Backup initiation records local backup requests and history. Executable backup, restore, backup verification, and restore verification scripts are available for authorized operators.
-- Rollover previews and data validation utilities assist administrators without mutating academic records.
+### Create Initial Administrator
 
-## Super Admin Bootstrap
-
-Set temporary bootstrap variables, then run:
+Set the temporary bootstrap variables in `apps/api/.env`, then run:
 
 ```bash
 npm run seed:super-admin --workspace apps/api
 ```
 
-Required variables:
-
-- `BOOTSTRAP_SCHOOL_NAME`
-- `BOOTSTRAP_SCHOOL_CODE`
-- `BOOTSTRAP_ADMIN_NAME`
-- `BOOTSTRAP_ADMIN_EMAIL`
-- `BOOTSTRAP_ADMIN_PASSWORD`
-
 Remove all `BOOTSTRAP_*` variables after confirming administrator access.
+
+### Seed Demo Data
+
+For staging or demonstrations only:
+
+```bash
+npm run seed:demo
+```
+
+The demo seed creates a realistic South Sudan school dataset for St. Theresa Secondary School - Juba.
 
 ## Environment Variables
 
-API:
+API variables are documented in [docs/ENVIRONMENT_VARIABLES_GUIDE.md](./docs/ENVIRONMENT_VARIABLES_GUIDE.md).
+
+Core API variables:
 
 - `NODE_ENV`
 - `PORT`
 - `MONGODB_URI`
 - `JWT_ACCESS_SECRET`
 - `JWT_REFRESH_SECRET`
-- `JWT_ACCESS_TTL`
-- `JWT_REFRESH_TTL`
-- `COOKIE_NAME`
+- `CLIENT_URL`
 - `COOKIE_SECURE`
 - `COOKIE_SAME_SITE`
-- `PASSWORD_MIN_LENGTH`
-- `CLIENT_URL`
-- `RATE_LIMIT_WINDOW_MS`
-- `RATE_LIMIT_MAX`
 - `DEFAULT_CURRENCY`
+- `BACKUP_DIR`
+- `LOG_LEVEL`
+- `RELEASE_VERSION`
 
-Web:
+Web variable:
 
 - `VITE_API_URL`
 
-## Commands
+See [.env.example](./.env.example), [apps/api/.env.example](./apps/api/.env.example), and [apps/web/.env.example](./apps/web/.env.example).
+
+## Project Structure
+
+```text
+.
+├── apps
+│   ├── api                 # Express API, Mongoose models, services, scripts, tests
+│   └── web                 # React + Vite frontend
+├── docs                    # Deployment, operations, API, backup/recovery and user guides
+├── packages
+│   └── shared              # Roles, capabilities, shared validation and response schemas
+├── CHANGELOG_v1.0.md
+├── package.json
+└── README.md
+```
+
+Important docs:
+
+- [Deployment Guide](./docs/DEPLOYMENT_GUIDE.md)
+- [Backup & Recovery Guide](./docs/BACKUP_RECOVERY_GUIDE.md)
+- [Production Operations Guide](./docs/PRODUCTION_OPERATIONS_GUIDE.md)
+- [API Reference](./docs/API_REFERENCE.md)
+- [Installation Guide](./docs/INSTALLATION_GUIDE.md)
+- [Implementation Status](./docs/IMPLEMENTATION_STATUS.md)
+
+## Database Schema Overview
+
+The database is school-scoped and uses Mongoose models with indexes for uniqueness, workflow lookup, and operational reporting.
+
+Major model groups:
+
+- Core: `School`, `User`, `RefreshToken`, `AuditLog`
+- Academics: `AcademicYear`, `Term`, `ClassLevel`, `Stream`, `Subject`, `GradingScale`, `AssessmentConfiguration`
+- People: `Student`, `Guardian`
+- Attendance: `AttendanceRecord`
+- Finance: `FeeStructure`, `StudentFeeAccount`, `FeeLedgerEntry`, `Payment`, `Receipt`
+- Assessments: `TeachingAssignment`, `AssessmentDefinition`, `MarkRecord`
+- Results: `StudentResult`, `ReportCard`, `PromotionRecord`, `EnrollmentRecord`, `AcademicHistory`
+- Platform: `BackupRecord`, `OperationalEvent`
+
+Important data rules:
+
+- Student admission numbers are unique per school.
+- Balances are derived from append-only ledger entries.
+- Receipt numbers are immutable and unique per school.
+- Raw marks are preserved; grades are reproducible from stored assessment and grading snapshots.
+- Released results cannot be edited directly.
+- Promotion creates new academic history/enrollment records without overwriting historical results.
+
+## Deployment Guide
+
+The recommended production architecture is:
+
+- Static React/Vite web deployment
+- Node.js/Express API deployment
+- MongoDB Atlas or managed MongoDB database
+- Secured backup directory or mounted storage
+- External uptime monitoring for health/readiness endpoints
+
+Health endpoints:
+
+- `GET /api/v1/health`
+- `GET /api/v1/readiness`
+
+Read [docs/DEPLOYMENT_GUIDE.md](./docs/DEPLOYMENT_GUIDE.md) before deploying.
+
+## Backup & Restore
+
+Create a backup:
+
+```bash
+npm run backup:create --workspace apps/api -- --out ./backups/ssms-backup.json
+```
+
+Verify backup mechanics:
+
+```bash
+npm run backup:verify
+```
+
+Verify restore mechanics:
+
+```bash
+npm run restore:verify
+```
+
+Production restore requires explicit operator confirmation. See [docs/BACKUP_RECOVERY_GUIDE.md](./docs/BACKUP_RECOVERY_GUIDE.md).
+
+## Testing
+
+Run the full quality gate:
 
 ```bash
 npm install
+npx prettier --check . --ignore-path .gitignore
 npm run lint
 npm run test
 npm run build
-npm run audit:prod
+npm run deploy:verify
+npm run backup:verify
+npm run restore:verify
+npm run seed:demo:verify
+npm audit --omit=dev --audit-level=high
+npm audit --audit-level=high
 ```
 
-## Routing Dependency
+Release Candidate 1 status:
 
-Milestone 2 originally used React Router 7, but npm audit reported a high-severity advisory for the available React Router 7 range. The frontend now uses `react-router@8.3.0` in declarative routing mode. Because React Router 8 requires Node `>=22.22.0` and React/React DOM `>=19.2.7`, the web app uses React and React DOM `19.2.7`.
+- `104` automated tests passing
+- Production build verified
+- Deployment health/readiness verification passing
+- Backup and restore verification passing
+- Demo seed verification passing
+- Production and full npm audits passing with `0` high/critical vulnerabilities
 
-## Current Limitations
+## Roadmap
 
-- No public registration.
-- No email delivery or password-reset email.
-- No MFA, social login, phone login, or deployment.
-- Staff profile expansion, full accounting, refunds, public student result publication, alumni management, transcript export, cloud backup integrations, automated restore execution, file uploads, email, deployment, and native mobile apps remain excluded.
+| Version      | Planned focus                                                               |
+| ------------ | --------------------------------------------------------------------------- |
+| `v1.0.0-rc1` | Controlled pilot deployment readiness                                       |
+| `v1.0.0`     | First pilot-approved stable release                                         |
+| `v1.1`       | Parent portal, SMS notifications, online payments, production PDF hardening |
+| `v1.2`       | Mobile/PWA improvements, payroll and staff HR expansion                     |
+| `v1.3`       | Advanced analytics after data governance and pilot validation               |
 
-## Security Status
+Out of scope for MVP 1: payroll, full accounting, library, hostel, transport, biometric/RFID attendance, e-learning, SMS integration, AI features, and native mobile apps.
 
-Production and full npm audits pass with zero high or critical vulnerabilities.
+## Contributing
+
+This project is currently in Release Candidate status. Before contributing:
+
+1. Create a feature branch from `main`.
+2. Keep changes aligned with the frozen v1.0 scope.
+3. Run formatting, lint, tests, build, verification scripts, and audits before opening a pull request.
+4. Do not change RBAC capabilities, API contracts, or database schema for RC1 unless the change is a critical release fix.
+
+## License
+
+No license file has been committed yet. Until a license is added, all rights are reserved by the project owner.
+
+## Author
+
+Created for the South Sudan secondary school market by Peter Jur, with implementation support from Codex.
+
+Repository: [github.com/Jur815/School-Management-System](https://github.com/Jur815/School-Management-System)
