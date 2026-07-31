@@ -5,11 +5,26 @@ import { logger } from './utils/logger.js';
 
 const app = createApp();
 
+function startupDiagnostics() {
+  return {
+    environment: env.NODE_ENV,
+    releaseVersion: env.RELEASE_VERSION,
+    port: env.PORT,
+    clientUrl: env.CLIENT_URL,
+    cookieSecure: env.COOKIE_SECURE,
+    cookieSameSite: env.COOKIE_SAME_SITE,
+    defaultCurrency: env.DEFAULT_CURRENCY,
+    backupDir: env.BACKUP_DIR,
+    nodeVersion: process.version,
+  };
+}
+
 async function start() {
+  logger.info('startup_diagnostics', startupDiagnostics());
   await connectMongo();
 
   const server = app.listen(env.PORT, () => {
-    logger.info('api_started', { port: env.PORT, environment: env.NODE_ENV });
+    logger.info('api_started', startupDiagnostics());
   });
 
   const shutdown = async (signal) => {

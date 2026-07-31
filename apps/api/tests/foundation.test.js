@@ -79,6 +79,14 @@ describe('api foundation and auth', () => {
     const response = await request(app).get('/api/v1/health');
     expect(response.status).toBe(200);
     expect(response.body.data.status).toBe('ok');
+    expect(response.body.data.version).toBe('1.0.0-rc1');
+  });
+
+  it('readiness endpoint reports database readiness', async () => {
+    const response = await request(app).get('/api/v1/readiness');
+    expect(response.status).toBe(200);
+    expect(response.body.data.status).toBe('ready');
+    expect(response.body.data.checks.mongo).toBe(true);
   });
 
   it('environment validation rejects missing required variables', () => {

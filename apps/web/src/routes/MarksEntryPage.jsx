@@ -1,16 +1,40 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { apiRequest } from '../api/client.js';
 import { Button } from '../components/Button.jsx';
 import { FormField } from '../components/FormField.jsx';
+import { clearDraft, loadDraft, saveDraft } from '../utils/draft-storage.js';
+
+const draftKey = 'ssms.marks-entry.draft.v1';
+
+function draftStatus({ isError, hasSuccess, hasUnsavedDraft, restored }) {
+  if (isError) return 'Save failed. Marks draft is preserved; retry when connected.';
+  if (hasSuccess) return 'Marks synced. Local draft cleared.';
+  if (restored) return 'Recovered unsaved marks draft.';
+  if (hasUnsavedDraft) return 'Marks draft saved on this device.';
+  return 'No unsaved marks draft.';
+}
 
 export function MarksEntryPage() {
-  const [assessmentDefinitionId, setAssessmentDefinitionId] = useState('');
-  const [studentId, setStudentId] = useState('');
-  const [coursework, setCoursework] = useState('');
-  const [exam, setExam] = useState('');
-  const [entryStatus, setEntryStatus] = useState('draft');
+  const initialDraft = useMemo(
+    () =>
+      loadDraft(draftKey, {
+        assessmentDefinitionId: '',
+        studentId: '',
+        coursework: '',
+        exam: '',
+        entryStatus: 'draft',
+      }),
+    [],
+  );
+  const [assessmentDefinitionId, setAssessmentDefinitionId] = useState(
+    initialDraft.assessmentDefinitionId,
+  );
+  const [studentId, setStudentId] = useState(initialDraft.studentId);
+  const [coursework, setCoursework] = useState(initialDraft.coursework);
+  const [exam, setExam] = useState(initialDraft.exam);
+  const [entryStatus, setEntryStatus] = useState(initialDraft.entryStatus);
   const [message, setMessage] = useState('');
   const definitions = useQuery({
     queryKey: ['marks-definitions'],
@@ -41,8 +65,25 @@ export function MarksEntryPage() {
       }),
     onSuccess: (payload) => {
       setMessage(`Saved ${payload.data.marks.length} mark record.`);
+      clearDraft(draftKey);
       marks.refetch();
     },
+    onError: () => {
+      saveDraft(draftKey, { assessmentDefinitionId, studentId, coursework, exam, entryStatus });
+    },
+  });
+
+  useEffect(() => {
+    saveDraft(draftKey, { assessmentDefinitionId, studentId, coursework, exam, entryStatus });
+  }, [assessmentDefinitionId, studentId, coursework, exam, entryStatus]);
+  const hasUnsavedDraft = Boolean(
+    assessmentDefinitionId || studentId || coursework || exam || entryStatus !== 'draft',
+  );
+  const syncStatus = draftStatus({
+    isError: mutation.isError,
+    hasSuccess: Boolean(message),
+    hasUnsavedDraft,
+    restored: initialDraft.restored,
   });
 
   return (
@@ -50,7 +91,10 @@ export function MarksEntryPage() {
       <p className="eyebrow">Academics</p>
       <h2>Marks entry</h2>
       {message ? <p role="status">{message}</p> : null}
-      {mutation.isError ? <p role="alert">Marks could not be saved.</p> : null}
+      <p aria-live="polite">{syncStatus}</p>
+      {mutation.isError ? (
+        <p role="alert">Marks could not be saved. Your draft is still available.</p>
+      ) : null}
       <div className="stack-form">
         <FormField
           id="assessmentDefinitionId"

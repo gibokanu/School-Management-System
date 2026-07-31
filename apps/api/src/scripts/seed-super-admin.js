@@ -7,6 +7,7 @@ import { User } from '../models/User.js';
 import { AUDIT_ACTIONS, recordAuditEvent } from '../services/audit.service.js';
 import { normalizeEmail } from '../services/user.service.js';
 import { assertStrongPassword, hashPassword } from '../utils/password.js';
+import { isCliEntrypoint } from './script-entrypoint.js';
 
 const bootstrapSchema = z.object({
   BOOTSTRAP_SCHOOL_NAME: z.string().min(2),
@@ -59,7 +60,7 @@ export async function seedSuperAdmin(source = process.env) {
   return { schoolCode: school.code, adminEmail: admin.email, created };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isCliEntrypoint(import.meta.url)) {
   try {
     await connectMongo();
     const result = await seedSuperAdmin();

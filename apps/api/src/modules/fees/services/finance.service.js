@@ -306,8 +306,25 @@ async function nextReceipt(req, payment, context) {
   return receipt;
 }
 
+async function existingPaymentForKey(req, idempotencyKey) {
+  if (!idempotencyKey) return null;
+  const payment = await Payment.findOne({
+    schoolId: schoolIdOf(req),
+    idempotencyKey,
+  });
+  if (!payment) return null;
+  const receipt = await Receipt.findOne({ paymentId: payment._id });
+  return {
+    payment: serialize(payment),
+    receipt: receipt ? serialize(receipt) : null,
+    idempotentReplay: true,
+  };
+}
+
 export async function receivePayment(req, data, context) {
   await ensureReferences(req, data);
+  const replay = await existingPaymentForKey(req, data.idempotencyKey);
+  if (replay) return replay;
   const target = await student(req, data.studentId);
   const { account, outstandingBalance } = await accountBalance(req, target._id);
   if (data.amount > outstandingBalance) {
@@ -328,6 +345,7 @@ export async function receivePayment(req, data, context) {
     currency: school?.currency ?? school?.defaultCurrency ?? 'SSP',
     method: data.method,
     reference: data.reference,
+    idempotencyKey: data.idempotencyKey,
     paidAt: data.paidAt ?? new Date(),
     receivedBy: req.user.sub,
   });
@@ -350,6 +368,7 @@ export async function receivePayment(req, data, context) {
   return {
     payment: serialize({ ...payment.toJSON(), receiptId: receipt._id }),
     receipt: serialize(receipt),
+    idempotentReplay: false,
   };
 }
 

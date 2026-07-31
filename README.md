@@ -1,6 +1,6 @@
 # Secondary School Management System
 
-MVP 1 foundation for a South Sudan secondary school management system.
+Version 1.0 Release Candidate foundation for a South Sudan secondary school management system.
 
 ## Frozen Implementation Baseline
 
@@ -12,10 +12,10 @@ Do not modify the frozen planning documents.
 
 ## Architecture Summary
 
-- `apps/web`: React 19 + Vite frontend with React Router 8, session context, protected routes, login, logout, forced password change, and placeholder dashboard.
+- `apps/web`: React 19 + Vite frontend with React Router 8, session context, protected routes, login, logout, forced password change, role-aware navigation, executive dashboard, and offline draft preservation for attendance and marks.
 - `apps/api`: Express + Mongoose API with authentication, school setup, academic structure, people records, attendance management, finance, assessments, results, platform operations, RBAC middleware, audit logging, and health/readiness routes.
 - `packages/shared`: Canonical roles, capabilities, role-capability mapping, validation helpers, and response envelope schemas.
-- `docs`: Implementation status.
+- `docs`: Implementation status, deployment, operations, backup/recovery, API reference, installation and role guides.
 
 ## Authentication Architecture
 
@@ -169,6 +169,28 @@ Platform operations:
 - `GET /api/v1/platform/validation`
 - `POST /api/v1/platform/rollover/preview`
 
+## Release Candidate Operations
+
+Milestone 10 prepares the app as `1.0.0-rc1`. The v1.0 feature set, API contracts, database schema and RBAC capabilities are frozen.
+
+Release scripts:
+
+```bash
+npm run seed:demo
+npm run backup:create --workspace apps/api -- --out ./backups/ssms-backup.json
+npm run backup:verify
+npm run restore:verify
+```
+
+Operational documents:
+
+- [Deployment Guide](./docs/DEPLOYMENT_GUIDE.md)
+- [Backup & Recovery Guide](./docs/BACKUP_RECOVERY_GUIDE.md)
+- [Production Operations Guide](./docs/PRODUCTION_OPERATIONS_GUIDE.md)
+- [Environment Variables Guide](./docs/ENVIRONMENT_VARIABLES_GUIDE.md)
+- [API Reference](./docs/API_REFERENCE.md)
+- [Installation Guide](./docs/INSTALLATION_GUIDE.md)
+
 ## School And Academic Setup
 
 - One school per deployment, with `schoolId` retained on related records for future multi-school migration.
@@ -240,7 +262,7 @@ Platform operations:
 - Exports support CSV and Excel-compatible XML workbooks. PDF generation remains limited to report-card workflows.
 - Platform configuration covers feature flags, maintenance mode, and operational settings such as backup retention and export limits.
 - Audit search, user activity history, operational events, and health status are exposed through protected administration endpoints.
-- Backup initiation records local backup requests and history. Restore execution remains a placeholder pending approved operational procedures.
+- Backup initiation records local backup requests and history. Executable backup, restore, backup verification, and restore verification scripts are available for authorized operators.
 - Rollover previews and data validation utilities assist administrators without mutating academic records.
 
 ## Super Admin Bootstrap

@@ -27,6 +27,7 @@ const paymentSchema = new mongoose.Schema(
       enum: ['cash', 'bank', 'mobile_money', 'scholarship', 'adjustment'],
     },
     reference: { type: String, trim: true },
+    idempotencyKey: { type: String, trim: true },
     paidAt: { type: Date, required: true, default: Date.now, index: true },
     status: { type: String, enum: ['posted'], default: 'posted', immutable: true },
     receivedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -35,5 +36,9 @@ const paymentSchema = new mongoose.Schema(
 );
 
 paymentSchema.index({ schoolId: 1, paidAt: 1 });
+paymentSchema.index(
+  { schoolId: 1, idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $exists: true, $type: 'string' } } },
+);
 
 export const Payment = mongoose.model('Payment', paymentSchema);

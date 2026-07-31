@@ -9,7 +9,13 @@
     "lint": "eslint .",
     "test": "vitest run",
     "build": "NODE_ENV=test node -e \"import('./src/app.js').then(() => console.log('api build check passed'))\"",
-    "seed:super-admin": "node src/scripts/seed-super-admin.js"
+    "seed:super-admin": "node src/scripts/seed-super-admin.js",
+    "seed:demo": "node src/scripts/seed-demo-data.js",
+    "seed:demo:verify": "NODE_ENV=test node src/scripts/verify-demo-seed.js",
+    "backup:create": "node src/scripts/backup-database.js",
+    "backup:verify": "NODE_ENV=test node src/scripts/verify-backup.js --self-test",
+    "restore:verify": "NODE_ENV=test node src/scripts/verify-restore.js --self-test",
+    "deploy:verify": "NODE_ENV=test node src/scripts/verify-deployment.js"
   },
   "dependencies": {
     "@ssms/shared": "file:../../packages/shared",

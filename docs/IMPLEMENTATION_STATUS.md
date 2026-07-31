@@ -60,6 +60,7 @@ Milestone 9 - Reporting, Administration and Platform Operations
 - Audit search, user activity history, operational event logs, and system health dashboard.
 - Backup request initiation, backup history, restore workflow placeholder, configuration export/import, data validation utilities, and rollover preview.
 - Role-aware operational dashboard, reporting center, and platform operations frontend screens.
+- Milestone 10 release hardening: executable JSON backup/restore utilities, backup and restore verification scripts, realistic South Sudan demo data seed, payment idempotency, default executive dashboard, attendance/marks draft preservation, startup diagnostics, release documentation, and v1.0 RC1 changelog.
 
 ## Setup Domain Architecture
 
@@ -83,8 +84,9 @@ Milestone 9 - Reporting, Administration and Platform Operations
 - Report controllers remain thin and delegate released-result locks, workflow transitions, immutable snapshots, promotion records, and analytics to services.
 - Frontend report screens use `ResultsWorkflowPage`, `ReportCardsPage`, `AcademicProgressionPage`, and `AcademicAnalyticsPage`.
 - `apps/api/src/modules/platform`: platform dashboard, reporting, export, admin configuration, audit search, events, health, backup, restore placeholder, validation, and rollover routes, controller, service, models, validation schema, and policy.
-- Platform controllers remain thin and delegate reporting aggregation, export serialization, backup placeholders, validation, and rollover preview logic to services.
+- Platform controllers remain thin and delegate reporting aggregation, export serialization, backup records, validation, and rollover preview logic to services.
 - Frontend platform screens use `OperationalDashboardPage`, `ReportingCenterPage`, and `PlatformAdminPage`.
+- Release scripts live in `apps/api/src/scripts`: `seed-demo-data.js`, `backup-database.js`, `restore-database.js`, `verify-backup.js`, and `verify-restore.js`.
 
 ## Database Models And Indexes
 
@@ -102,7 +104,7 @@ Milestone 9 - Reporting, Administration and Platform Operations
 - `FeeStructure`: unique school/year/term/class/name structure; school/status/effective-date lookup.
 - `StudentFeeAccount`: unique fee account per student per school.
 - `FeeLedgerEntry`: school/student/date lookup; school/term/type lookup; append-only balance source.
-- `Payment`: school/date and student lookup; posted-only immutable payment records.
+- `Payment`: school/date and student lookup; idempotency key uniqueness per school; posted-only immutable payment records.
 - `Receipt`: unique receipt number per school and unique receipt per payment.
 - `TeachingAssignment`: unique teacher/year/term/class/stream/subject assignment.
 - `AssessmentDefinition`: unique school/year/term/class/subject/name assessment definition.
@@ -132,6 +134,7 @@ Milestone 9 - Reporting, Administration and Platform Operations
 - Fee accounts are created automatically when a student is admitted.
 - Student balances are derived from ledger debit minus credit totals.
 - No posted payment update route is exposed.
+- Payment creation accepts `Idempotency-Key`; repeated retries return the original payment and receipt without issuing duplicates.
 - Receipt numbers are unique, immutable, and generated from `School.receiptSettings`.
 - Payments, discounts, waivers, and credit adjustments cannot exceed the outstanding balance.
 - Ledger entries are append-only; no update/delete routes are exposed.
@@ -147,15 +150,16 @@ Milestone 9 - Reporting, Administration and Platform Operations
 - Student-facing result visibility, alumni management, transcript export, and PDF export are excluded.
 - Operational reports use server-side filters, pagination, sorting, and school scoping.
 - CSV and Excel exports reuse the same filtered report dataset.
-- Backup initiation records a request only; cloud backup execution is excluded.
-- Restore requests create placeholders only and do not modify data.
+- Backup initiation records a request; executable backup and restore scripts are available for authorized operators.
+- Restore API requests remain approval placeholders, while script-based restore execution is documented and protected by explicit confirmation in production.
 - Rollover previews are read-only and do not create academic records.
+- Attendance and marks entry preserve local drafts on the device and show retry/recovery messaging after failed saves.
 
 ## Quality Gate Results
 
 - `npx prettier --check . --ignore-path .gitignore`: passed.
 - `npm run lint`: passed for API, web, and shared workspaces.
-- `npm run test`: passed with 100 tests across API, web, and shared workspaces.
+- `npm run test`: passed with 104 tests across API, web, and shared workspaces.
 - `npm run build`: passed for API import check, Vite production build, and shared package build check.
 - API import check: passed.
 - API startup check: passed against an in-memory MongoDB instance.
@@ -164,8 +168,8 @@ Milestone 9 - Reporting, Administration and Platform Operations
 
 ## Scope Guard
 
-No staff profiles beyond users, full accounting, refunds, public student result portal, alumni management, transcript export, cloud backup execution, automated restore, file uploads, email, deployment, or native mobile apps were implemented.
+No staff profiles beyond users, full accounting, refunds, public student result portal, alumni management, transcript export, cloud backup provider integration, hosted automated restore, file uploads, email, or native mobile apps were implemented.
 
 ## Next Task
 
-After Milestone 9, the next implementation task should either add PDF report-card generation hardening or improve production deployment automation and seed/demo data tooling.
+After Milestone 10, the next task should tag `v1.0.0-rc1`, deploy a staging environment, run pilot acceptance testing with one school, and accept only critical release-candidate fixes before the first pilot deployment.

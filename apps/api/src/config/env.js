@@ -18,6 +18,9 @@ export const envSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
   DEFAULT_CURRENCY: z.enum(CURRENCY_VALUES).default('SSP'),
+  BACKUP_DIR: z.string().min(1).default('./backups'),
+  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  RELEASE_VERSION: z.string().min(1).default('1.0.0-rc1'),
 });
 
 export function validateEnv(source = process.env) {
@@ -40,6 +43,9 @@ const testDefaults = {
   RATE_LIMIT_WINDOW_MS: 900000,
   RATE_LIMIT_MAX: 100,
   DEFAULT_CURRENCY: 'SSP',
+  BACKUP_DIR: './backups',
+  LOG_LEVEL: 'info',
+  RELEASE_VERSION: '1.0.0-rc1',
 };
 
 export const env = validateEnv(

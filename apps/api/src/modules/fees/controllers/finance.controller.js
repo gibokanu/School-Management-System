@@ -108,8 +108,9 @@ export const financeController = Object.freeze({
     const data = parse(paymentSchema, req.body, res);
     if (!data) return;
     try {
-      const result = await receivePayment(req, data, getRequestContext(req));
-      res.status(201).json(successResponse(result));
+      const idempotencyKey = req.get('Idempotency-Key')?.trim() || data.idempotencyKey;
+      const result = await receivePayment(req, { ...data, idempotencyKey }, getRequestContext(req));
+      res.status(result.idempotentReplay ? 200 : 201).json(successResponse(result));
     } catch (error) {
       next(error);
     }

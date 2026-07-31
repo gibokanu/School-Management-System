@@ -235,6 +235,43 @@ describe('student fees and payments', () => {
     expect(await AuditLog.countDocuments({ action: 'RECEIPT_ISSUED' })).toBe(2);
   });
 
+  it('replays payment creation safely when Idempotency-Key is reused', async () => {
+    const { agent, token } = await auth();
+    const setup = await setupStudent(agent, token);
+    const structure = await createStructure(agent, token, setup);
+    await agent
+      .post('/api/v1/finance/fee-assignments')
+      .set(bearer(token))
+      .send({
+        feeStructureId: structure.body.data.feeStructure.id,
+        studentIds: [setup.student.id],
+      });
+
+    const requestBody = {
+      studentId: setup.student.id,
+      termId: setup.termId,
+      amount: 500,
+      method: 'cash',
+    };
+    const first = await agent
+      .post('/api/v1/finance/payments')
+      .set(bearer(token))
+      .set('Idempotency-Key', 'payment-retry-001')
+      .send(requestBody);
+    const replay = await agent
+      .post('/api/v1/finance/payments')
+      .set(bearer(token))
+      .set('Idempotency-Key', 'payment-retry-001')
+      .send(requestBody);
+
+    expect(first.status).toBe(201);
+    expect(replay.status).toBe(200);
+    expect(replay.body.data.idempotentReplay).toBe(true);
+    expect(replay.body.data.receipt.receiptNumber).toBe(first.body.data.receipt.receiptNumber);
+    expect(await Payment.countDocuments({})).toBe(1);
+    expect(await Receipt.countDocuments({})).toBe(1);
+  });
+
   it('prevents overpayments and applies approved discounts, waivers and adjustments', async () => {
     const { agent, token } = await auth();
     const setup = await setupStudent(agent, token);

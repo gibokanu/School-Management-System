@@ -1,21 +1,35 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { apiRequest } from '../api/client.js';
 import { Button } from '../components/Button.jsx';
 import { FormField } from '../components/FormField.jsx';
+import { clearDraft, loadDraft, saveDraft } from '../utils/draft-storage.js';
 
 const statuses = ['present', 'absent', 'late', 'excused', 'sick'];
+const draftKey = 'ssms.attendance-register.draft.v1';
 
 function today() {
   return new Date().toISOString().slice(0, 10);
 }
 
+function mutationStatus({ isError, hasSuccess, hasUnsavedDraft, restored }) {
+  if (isError) return 'Save failed. Attendance draft is preserved; retry when connected.';
+  if (hasSuccess) return 'Attendance register synced. Local draft cleared.';
+  if (restored) return 'Recovered unsaved attendance draft.';
+  if (hasUnsavedDraft) return 'Attendance draft saved on this device.';
+  return 'No unsaved attendance draft.';
+}
+
 export function AttendanceRegisterPage() {
-  const [date, setDate] = useState(today());
-  const [classLevelId, setClassLevelId] = useState('');
-  const [streamId, setStreamId] = useState('');
-  const [marks, setMarks] = useState({});
+  const initialDraft = useMemo(
+    () => loadDraft(draftKey, { date: today(), classLevelId: '', streamId: '', marks: {} }),
+    [],
+  );
+  const [date, setDate] = useState(initialDraft.date);
+  const [classLevelId, setClassLevelId] = useState(initialDraft.classLevelId);
+  const [streamId, setStreamId] = useState(initialDraft.streamId);
+  const [marks, setMarks] = useState(initialDraft.marks);
   const [message, setMessage] = useState('');
 
   const students = useQuery({
@@ -38,6 +52,10 @@ export function AttendanceRegisterPage() {
     status: marks[student.id] ?? 'present',
   }));
 
+  useEffect(() => {
+    saveDraft(draftKey, { date, classLevelId, streamId, marks });
+  }, [date, classLevelId, streamId, marks]);
+
   const mutation = useMutation({
     mutationFn: () =>
       apiRequest('/attendance/bulk', {
@@ -46,7 +64,18 @@ export function AttendanceRegisterPage() {
       }),
     onSuccess: (payload) => {
       setMessage(`Saved ${payload.data.attendanceRecords.length} attendance records.`);
+      clearDraft(draftKey);
     },
+    onError: () => {
+      saveDraft(draftKey, { date, classLevelId, streamId, marks });
+    },
+  });
+  const hasUnsavedDraft = Boolean(classLevelId || streamId || Object.keys(marks).length);
+  const syncStatus = mutationStatus({
+    isError: mutation.isError,
+    hasSuccess: Boolean(message),
+    hasUnsavedDraft,
+    restored: initialDraft.restored,
   });
 
   return (
@@ -54,7 +83,10 @@ export function AttendanceRegisterPage() {
       <p className="eyebrow">Attendance</p>
       <h2>Daily attendance register</h2>
       {message ? <p role="status">{message}</p> : null}
-      {mutation.isError ? <p role="alert">Attendance could not be saved.</p> : null}
+      <p aria-live="polite">{syncStatus}</p>
+      {mutation.isError ? (
+        <p role="alert">Attendance could not be saved. Your draft is still available.</p>
+      ) : null}
 
       <div className="stack-form">
         <FormField

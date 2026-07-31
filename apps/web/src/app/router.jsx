@@ -44,6 +44,7 @@ export function AppRouter() {
         }
       >
         <Route index element={<DashboardPage />} />
+        <Route path="dashboard" element={<DashboardPage />} />
         <Route path="change-password" element={<ChangePasswordPage />} />
         <Route
           path="users"

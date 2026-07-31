@@ -59,6 +59,7 @@ export const paymentSchema = z.object({
   amount: money.gt(0),
   method: z.enum(['cash', 'bank', 'mobile_money', 'scholarship', 'adjustment']),
   reference: z.string().trim().max(160).optional(),
+  idempotencyKey: z.string().trim().min(8).max(120).optional(),
   paidAt: z.coerce.date().optional(),
 });
 

@@ -115,6 +115,29 @@ function renderWithBrowser(ui, value) {
   );
 }
 
+function mockOperationalDashboard() {
+  globalThis.fetch = vi.fn().mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      data: {
+        dashboard: {
+          focus: 'School configuration, users, operational health, and all school KPIs.',
+          kpis: {
+            enrollment: 24,
+            attendancePercentage: 92,
+            collections: 120000,
+            outstandingBalances: 45000,
+            passRate: 76,
+            releasedResults: 18,
+          },
+          recentActivity: [{ id: 'activity-1', action: 'LOGIN_SUCCESS', entityType: 'User' }],
+        },
+      },
+    }),
+  });
+}
+
 describe('frontend foundation', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -134,6 +157,7 @@ describe('frontend foundation', () => {
   });
 
   it('authenticated user reaches dashboard', () => {
+    mockOperationalDashboard();
     renderWithAuth(<AppRouter />, {
       status: 'authenticated',
       isAuthenticated: true,
@@ -141,13 +165,13 @@ describe('frontend foundation', () => {
       logout: vi.fn(),
       logoutAll: vi.fn(),
     });
-    expect(screen.getByRole('heading', { name: /dashboard placeholder/i })).toBeInTheDocument();
-    expect(screen.getByText(/juba demo secondary school/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /executive dashboard/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /users/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /students/i })).toBeInTheDocument();
   });
 
   it('role-aware navigation hides unavailable links', () => {
+    mockOperationalDashboard();
     renderWithAuth(<AppRouter />, {
       status: 'authenticated',
       isAuthenticated: true,
@@ -159,6 +183,7 @@ describe('frontend foundation', () => {
   });
 
   it('browser back and forward navigation works', async () => {
+    mockOperationalDashboard();
     window.history.pushState({}, '', '/');
     renderWithBrowser(<AppRouter />, {
       status: 'authenticated',
@@ -173,7 +198,7 @@ describe('frontend foundation', () => {
 
     window.history.back();
     expect(
-      await screen.findByRole('heading', { name: /dashboard placeholder/i }),
+      await screen.findByRole('heading', { name: /executive dashboard/i }),
     ).toBeInTheDocument();
 
     window.history.forward();
@@ -186,15 +211,14 @@ describe('frontend foundation', () => {
   });
 
   it('protected route redirects when capability is missing', () => {
+    mockOperationalDashboard();
     renderWithAuth(
       <ProtectedRoute capability="payment:void">
         <DashboardPage />
       </ProtectedRoute>,
       { status: 'authenticated', isAuthenticated: true, user },
     );
-    expect(
-      screen.queryByRole('heading', { name: /dashboard placeholder/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /executive dashboard/i })).not.toBeInTheDocument();
   });
 
   it('setup routes require authentication', () => {
@@ -218,6 +242,7 @@ describe('frontend foundation', () => {
   });
 
   it('role-aware administration navigation shows setup links', () => {
+    mockOperationalDashboard();
     renderWithAuth(<AppRouter />, {
       status: 'authenticated',
       isAuthenticated: true,
@@ -309,6 +334,7 @@ describe('frontend foundation', () => {
   });
 
   it('marks entry page saves bulk marks', async () => {
+    window.localStorage.clear();
     globalThis.fetch = vi
       .fn()
       .mockResolvedValueOnce({
@@ -351,6 +377,43 @@ describe('frontend foundation', () => {
     fireEvent.change(screen.getByLabelText(/exam raw score/i), { target: { value: '48' } });
     await userEvent.click(screen.getByRole('button', { name: /save marks/i }));
     expect(await screen.findByRole('status')).toHaveTextContent(/saved 1 mark record/i);
+  });
+
+  it('marks entry preserves a local draft after failed save', async () => {
+    window.localStorage.clear();
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: { assessmentDefinitions: [{ id: 'def-1', name: 'English Term 1' }] },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { marks: [] } }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 503,
+        json: async () => ({ error: { message: 'Offline' } }),
+      });
+    renderWithAuth(<MarksEntryPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+    fireEvent.change(await screen.findByLabelText(/assessment definition ID/i), {
+      target: { value: 'def-1' },
+    });
+    fireEvent.change(screen.getByLabelText(/student ID/i), { target: { value: 'student-1' } });
+    fireEvent.change(screen.getByLabelText(/coursework raw score/i), { target: { value: '31' } });
+    fireEvent.change(screen.getByLabelText(/exam raw score/i), { target: { value: '49' } });
+    await userEvent.click(screen.getByRole('button', { name: /save marks/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/draft is still available/i);
+    expect(window.localStorage.getItem('ssms.marks-entry.draft.v1')).toContain('student-1');
   });
 
   it('marks review page displays computed grade and remark', async () => {
@@ -540,6 +603,7 @@ describe('frontend foundation', () => {
   });
 
   it('attendance register bulk marks students', async () => {
+    window.localStorage.clear();
     globalThis.fetch = vi.fn(async (url) => {
       if (url.includes('/class-levels')) {
         return {
@@ -597,6 +661,65 @@ describe('frontend foundation', () => {
       expect.stringContaining('/attendance/bulk'),
       expect.objectContaining({ method: 'POST' }),
     );
+  });
+
+  it('attendance register preserves a local draft after failed save', async () => {
+    window.localStorage.clear();
+    globalThis.fetch = vi.fn(async (url) => {
+      if (url.includes('/class-levels')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ data: { classLevels: [{ id: 'class-1', name: 'Senior 1' }] } }),
+        };
+      }
+      if (url.includes('/streams')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ data: { streams: [{ id: 'stream-1', name: 'A' }] } }),
+        };
+      }
+      if (url.includes('/students')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            data: {
+              students: [
+                {
+                  id: 'student-1',
+                  firstName: 'Ayen',
+                  lastName: 'Deng',
+                  admissionNumber: 'ADM-001',
+                },
+              ],
+            },
+          }),
+        };
+      }
+      if (url.includes('/attendance/bulk')) {
+        return {
+          ok: false,
+          status: 503,
+          json: async () => ({ error: { message: 'Offline' } }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({ data: {} }) };
+    });
+    renderWithAuth(<AttendanceRegisterPage />, {
+      status: 'authenticated',
+      isAuthenticated: true,
+      user,
+    });
+
+    fireEvent.change(screen.getByLabelText(/class level ID/i), { target: { value: 'class-1' } });
+    fireEvent.change(screen.getByLabelText(/stream ID/i), { target: { value: 'stream-1' } });
+    expect(await screen.findByRole('heading', { name: /ayen deng/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText(/absent/i));
+    await userEvent.click(screen.getByRole('button', { name: /save register/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/draft is still available/i);
+    expect(window.localStorage.getItem('ssms.attendance-register.draft.v1')).toContain('student-1');
   });
 
   it('results workflow page processes and advances results', async () => {
