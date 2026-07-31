@@ -64,18 +64,89 @@ The repository uses a modular monolith architecture. Backend domains are separat
 
 ## Screenshots
 
-Screenshots are not yet committed. Recommended screenshots for the next polish pass:
+Screenshots are expected under `docs/images/`. The paths below are intentionally stable so images can be added later without another README rewrite.
 
-- Login
-- Executive Dashboard
-- Student Admissions
-- Attendance Register
-- Payments and Receipts
-- Marks Entry
-- Results Workflow
-- Report Card
-- Reporting Center
-- Platform Operations
+### Authentication
+
+![Login](./docs/images/authentication/login.png)
+
+Login screen for secure email/password access and session start.
+
+### Administration
+
+![User Management](./docs/images/administration/user-management.png)
+
+User management screen for creating users, assigning roles, and maintaining access.
+
+![School Setup](./docs/images/administration/school-setup.png)
+
+School setup screen for school profile, academic configuration, receipt settings, and report-card settings.
+
+![Student Admissions](./docs/images/administration/student-admissions.png)
+
+Student admissions workflow for registering learners and linking guardians.
+
+![Student Profile](./docs/images/administration/student-profile.png)
+
+Student profile screen showing learner records, guardian details, class placement, and status.
+
+![Settings](./docs/images/administration/settings.png)
+
+Settings screen for school-wide configuration, feature flags, and operational defaults.
+
+### Academic
+
+![Attendance](./docs/images/academic/attendance.png)
+
+Attendance register screen for daily class and stream attendance marking.
+
+![Assessments](./docs/images/academic/assessments.png)
+
+Assessments screen for configuring assessment definitions, marks entry, and grading workflows.
+
+![Results Workflow](./docs/images/academic/results-workflow.png)
+
+Results workflow screen for staged submission, review, approval, and release.
+
+![Report Card](./docs/images/academic/report-card.png)
+
+Report-card screen showing student results, attendance summary, comments, and promotion decision.
+
+![Academic Analytics](./docs/images/academic/academic-analytics.png)
+
+Academic analytics dashboard for class averages, pass rates, subject performance, and students at risk.
+
+### Finance
+
+![Fee Structure](./docs/images/finance/fee-structure.png)
+
+Fee structure screen for configuring academic year, term, class-specific, optional, and recurring charges.
+
+![Payments](./docs/images/finance/payments.png)
+
+Payments screen for recording cash, bank, mobile money, scholarship, and adjustment payments.
+
+![Finance Dashboard](./docs/images/finance/finance-dashboard.png)
+
+Finance dashboard showing collections, outstanding balances, students with balances, and payment trends.
+
+![Receipt](./docs/images/finance/receipt.png)
+
+Receipt view showing immutable receipt details generated from school receipt settings.
+
+### Platform
+
+![Executive Dashboard](./docs/images/platform/executive-dashboard.png)
+
+Executive dashboard showing role-aware KPIs, recent activity, attendance, collections, enrollment, and pass rates.
+
+![Reports](./docs/images/platform/reports.png)
+
+Reporting center screen for filtered enrollment, attendance, finance, academic, promotion, and audit reports.
+
+![Audit Logs](./docs/images/platform/audit-logs.png)
+
+Audit logs screen for reviewing user activity, financial actions, academic workflow events, and operational changes.
 
 ## User Roles
 
