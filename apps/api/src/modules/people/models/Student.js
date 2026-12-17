@@ -28,7 +28,7 @@ const studentSchema = new mongoose.Schema(
     admissionDate: { type: Date, required: true, default: Date.now },
     previousSchool: { type: String, trim: true },
     religion: { type: String, trim: true },
-    nationality: { type: String, trim: true, default: 'South Sudanese' },
+    nationality: { type: String, trim: true, default: 'Sierra Leonean' },
     address: {
       state: { type: String, trim: true },
       county: { type: String, trim: true },

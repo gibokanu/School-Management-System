@@ -1,67 +1,106 @@
-import { Link } from 'react-router';
+import { SCHOOL_PROFILE } from '@ssms/shared';
+import { Children } from 'react';
+import { NavLink } from 'react-router';
 
 import { useAuth } from '../app/auth-context.jsx';
 import { adminSections } from '../routes/admin-config.js';
 
+function Item({ to, end = false, children }) {
+  return (
+    <NavLink to={to} end={end}>
+      {children}
+    </NavLink>
+  );
+}
+
+function Group({ title, children }) {
+  const items = Children.toArray(children).filter(Boolean);
+  if (items.length === 0) return null;
+  return (
+    <div className="sidebar__group">
+      <p className="sidebar__section">{title}</p>
+      {items}
+    </div>
+  );
+}
+
 export function Sidebar() {
   const { user } = useAuth();
-  const canReadUsers = user?.capabilities?.includes('user:read');
-  const canReadStudents = user?.capabilities?.includes('student:read');
-  const canAdmitStudents = user?.capabilities?.includes('student:create');
-  const canRecordAttendance = user?.capabilities?.includes('attendance:record');
-  const canReadAttendance = user?.capabilities?.includes('attendance:read');
-  const canCorrectAttendance = user?.capabilities?.includes('attendance:correct');
-  const canManageFees = user?.capabilities?.includes('fee:create');
-  const canPostPayments = user?.capabilities?.includes('payment:create');
-  const canReadFinance = user?.capabilities?.includes('finance:reports');
-  const canDefineAssessments = user?.capabilities?.includes('assessment:define');
-  const canEnterMarks = user?.capabilities?.includes('marks:enter');
-  const canReadAssessments = user?.capabilities?.includes('assessment:read');
-  const canCorrectMarks = user?.capabilities?.includes('marks:correct');
-  const canSubmitResults = user?.capabilities?.includes('result:submit');
-  const canViewReportCards = user?.capabilities?.includes('reportcard:view');
-  const canExecutePromotion = user?.capabilities?.includes('promotion:execute');
-  const canViewDashboard = user?.capabilities?.includes('dashboard:view');
-  const canReadReports = user?.capabilities?.includes('report:read');
-  const canAdminPlatform = user?.capabilities?.includes('platform:admin');
+  const can = (capability) => user?.capabilities?.includes(capability);
 
   return (
     <aside className="sidebar" aria-label="Main navigation">
-      <div className="sidebar__brand">SSMS</div>
+      <div className="sidebar__brand">
+        <div className="sidebar__mark" aria-hidden="true">
+          MB
+        </div>
+        <div>
+          <div className="sidebar__name">{SCHOOL_PROFILE.shortName}</div>
+          <p className="sidebar__tagline">{SCHOOL_PROFILE.motto}</p>
+        </div>
+      </div>
       <nav>
-        <Link to="/">Dashboard</Link>
-        {canReadUsers ? <Link to="/users">Users</Link> : null}
-        {canAdmitStudents ? <Link to="/admissions">Admissions</Link> : null}
-        {canReadStudents ? <Link to="/students">Students</Link> : null}
-        {canRecordAttendance ? <Link to="/attendance/register">Attendance Register</Link> : null}
-        {canReadAttendance ? <Link to="/attendance/summary">Attendance Summary</Link> : null}
-        {canCorrectAttendance ? (
-          <Link to="/attendance/corrections">Attendance Corrections</Link>
-        ) : null}
-        {canReadFinance ? <Link to="/finance/dashboard">Finance Dashboard</Link> : null}
-        {canManageFees ? <Link to="/finance/fee-structures">Fee Structures</Link> : null}
-        {canReadFinance ? <Link to="/finance/accounts">Fee Accounts</Link> : null}
-        {canPostPayments ? <Link to="/finance/payments">Payments</Link> : null}
-        {canDefineAssessments ? (
-          <Link to="/academics/assessment-definitions">Assessment Definitions</Link>
-        ) : null}
-        {canEnterMarks ? <Link to="/academics/marks-entry">Marks Entry</Link> : null}
-        {canReadAssessments ? <Link to="/academics/marks-review">Marks Review</Link> : null}
-        {canCorrectMarks ? <Link to="/academics/marks-corrections">Marks Corrections</Link> : null}
-        {canSubmitResults ? <Link to="/academics/results">Results Workflow</Link> : null}
-        {canViewReportCards ? <Link to="/academics/report-cards">Report Cards</Link> : null}
-        {canExecutePromotion ? <Link to="/academics/progression">Academic Progression</Link> : null}
-        {canViewReportCards ? <Link to="/academics/analytics">Academic Analytics</Link> : null}
-        {canViewDashboard ? <Link to="/operations/dashboard">Executive Dashboard</Link> : null}
-        {canReadReports ? <Link to="/operations/reports">Reporting Center</Link> : null}
-        {canAdminPlatform ? <Link to="/operations/platform">Platform Operations</Link> : null}
-        {adminSections
-          .filter((section) => user?.capabilities?.includes(section.capability))
-          .map((section) => (
-            <Link key={section.path} to={section.path}>
-              {section.label}
-            </Link>
-          ))}
+        <Group title="Overview">
+          <Item to="/" end>
+            Dashboard
+          </Item>
+        </Group>
+        <Group title="People">
+          {can('user:read') ? <Item to="/users">Users</Item> : null}
+          {can('student:create') ? <Item to="/admissions">Admissions</Item> : null}
+          {can('student:read') ? <Item to="/students">Students</Item> : null}
+        </Group>
+        <Group title="Attendance">
+          {can('attendance:record') ? (
+            <Item to="/attendance/register">Attendance Register</Item>
+          ) : null}
+          {can('attendance:read') ? <Item to="/attendance/summary">Attendance Summary</Item> : null}
+          {can('attendance:correct') ? (
+            <Item to="/attendance/corrections">Attendance Corrections</Item>
+          ) : null}
+        </Group>
+        <Group title="Finance">
+          {can('finance:reports') ? <Item to="/finance/dashboard">Finance Dashboard</Item> : null}
+          {can('fee:create') ? <Item to="/finance/fee-structures">Fee Structures</Item> : null}
+          {can('finance:reports') ? <Item to="/finance/accounts">Fee Accounts</Item> : null}
+          {can('payment:create') ? <Item to="/finance/payments">Payments</Item> : null}
+        </Group>
+        <Group title="Academics">
+          {can('assessment:define') ? (
+            <Item to="/academics/assessment-definitions">Assessment Definitions</Item>
+          ) : null}
+          {can('marks:enter') ? <Item to="/academics/marks-entry">Marks Entry</Item> : null}
+          {can('assessment:read') ? <Item to="/academics/marks-review">Marks Review</Item> : null}
+          {can('marks:correct') ? (
+            <Item to="/academics/marks-corrections">Marks Corrections</Item>
+          ) : null}
+          {can('result:submit') ? <Item to="/academics/results">Results Workflow</Item> : null}
+          {can('reportcard:view') ? <Item to="/academics/report-cards">Report Cards</Item> : null}
+          {can('promotion:execute') ? (
+            <Item to="/academics/progression">Academic Progression</Item>
+          ) : null}
+          {can('reportcard:view') ? (
+            <Item to="/academics/analytics">Academic Analytics</Item>
+          ) : null}
+        </Group>
+        <Group title="Operations">
+          {can('dashboard:view') ? (
+            <Item to="/operations/dashboard">Executive Dashboard</Item>
+          ) : null}
+          {can('report:read') ? <Item to="/operations/reports">Reporting Center</Item> : null}
+          {can('platform:admin') ? (
+            <Item to="/operations/platform">Platform Operations</Item>
+          ) : null}
+        </Group>
+        <Group title="Setup">
+          {adminSections
+            .filter((section) => can(section.capability))
+            .map((section) => (
+              <Item key={section.path} to={section.path}>
+                {section.label}
+              </Item>
+            ))}
+        </Group>
       </nav>
     </aside>
   );

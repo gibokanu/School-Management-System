@@ -12,4 +12,4 @@ process.env.PASSWORD_MIN_LENGTH = '10';
 process.env.CLIENT_URL = 'http://localhost:5173';
 process.env.RATE_LIMIT_WINDOW_MS = '900000';
 process.env.RATE_LIMIT_MAX = '1000';
-process.env.DEFAULT_CURRENCY = 'SSP';
+process.env.DEFAULT_CURRENCY = 'SLE';

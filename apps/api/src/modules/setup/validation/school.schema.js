@@ -1,4 +1,4 @@
-import { CURRENCY_VALUES } from '@ssms/shared';
+import { CURRENCY_VALUES, SECONDARY_CLASS_LEVEL_NAMES } from '@ssms/shared';
 import { z } from 'zod';
 
 const optionalUrl = z.string().url().optional().or(z.literal(''));
@@ -62,7 +62,7 @@ export const schoolUpdateSchema = z.object({
   academicSettings: z
     .object({
       supportedClassLevels: z
-        .array(z.enum(['Senior 1', 'Senior 2', 'Senior 3', 'Senior 4']))
+        .array(z.enum(SECONDARY_CLASS_LEVEL_NAMES))
         .optional(),
       numberOfTerms: z.coerce.number().int().min(1).max(4).optional(),
       termNames: z.array(z.string().trim().min(1).max(40)).min(1).max(4).optional(),

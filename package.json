@@ -2,7 +2,7 @@
   "name": "secondary-school-management-system",
   "version": "0.1.0",
   "private": true,
-  "description": "MVP 1 foundation for the Secondary School Management System.",
+  "description": "School management system for Methodist Boys' High School, Kissy Mess Mess, Freetown.",
   "type": "module",
   "engines": {
     "node": ">=22.22.0"

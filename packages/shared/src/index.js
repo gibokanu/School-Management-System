@@ -333,9 +333,42 @@ export const ROLE_CAPABILITIES = Object.freeze({
   ],
 });
 
+export const SECONDARY_CLASS_LEVELS = Object.freeze([
+  { name: 'JSS 1', code: 'JSS1', order: 1 },
+  { name: 'JSS 2', code: 'JSS2', order: 2 },
+  { name: 'JSS 3', code: 'JSS3', order: 3 },
+  { name: 'SSS 1', code: 'SSS1', order: 4 },
+  { name: 'SSS 2', code: 'SSS2', order: 5 },
+  { name: 'SSS 3', code: 'SSS3', order: 6 },
+]);
+
+export const SECONDARY_CLASS_LEVEL_NAMES = Object.freeze(
+  SECONDARY_CLASS_LEVELS.map((level) => level.name),
+);
+
+export const SCHOOL_PROFILE = Object.freeze({
+  name: "Methodist Boys' High School",
+  shortName: 'MBHS',
+  code: 'MBHS',
+  motto: 'Laboramus Exspectantes',
+  mottoMeaning: 'We labour expecting',
+  phone: '+23276563304',
+  email: 'info@mbhs.org.sl',
+  currency: 'SLE',
+  addressLine: 'Kissy Mess Mess, Freetown, Sierra Leone',
+  location: Object.freeze({
+    state: 'Western Area',
+    county: 'Western Area Urban',
+    payam: 'Kissy',
+    boma: 'Kissy Mess Mess',
+    landmark: 'P.O. Box 113, Freetown',
+  }),
+});
+
 export const CURRENCIES = Object.freeze({
-  SSP: 'SSP',
+  SLE: 'SLE',
   USD: 'USD',
+  SSP: 'SSP',
 });
 
 export const CURRENCY_VALUES = Object.freeze(Object.values(CURRENCIES));

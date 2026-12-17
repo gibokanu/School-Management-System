@@ -10,7 +10,7 @@ const studentFeeAccountSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
-    currency: { type: String, enum: CURRENCY_VALUES, default: 'SSP' },
+    currency: { type: String, enum: CURRENCY_VALUES, default: 'SLE' },
     openingBalance: { type: Number, default: 0, min: 0 },
     status: { type: String, enum: ['active', 'archived'], default: 'active', index: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },

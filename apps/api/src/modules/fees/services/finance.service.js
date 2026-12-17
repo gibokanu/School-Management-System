@@ -78,7 +78,7 @@ export async function ensureStudentFeeAccount(reqOrContext, studentId, options =
   const account = await StudentFeeAccount.create({
     schoolId,
     studentId,
-    currency: options.currency ?? school?.currency ?? school?.defaultCurrency ?? 'SSP',
+    currency: options.currency ?? school?.currency ?? school?.defaultCurrency ?? 'SLE',
     openingBalance: options.openingBalance ?? 0,
     createdBy: actorId,
     updatedBy: actorId,
@@ -342,7 +342,7 @@ export async function receivePayment(req, data, context) {
     academicYearId: data.academicYearId,
     termId: data.termId,
     amount: data.amount,
-    currency: school?.currency ?? school?.defaultCurrency ?? 'SSP',
+    currency: school?.currency ?? school?.defaultCurrency ?? 'SLE',
     method: data.method,
     reference: data.reference,
     idempotencyKey: data.idempotencyKey,

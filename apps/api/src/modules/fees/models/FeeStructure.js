@@ -43,7 +43,7 @@ const feeStructureSchema = new mongoose.Schema(
       index: true,
     },
     name: { type: String, required: true, trim: true },
-    currency: { type: String, enum: CURRENCY_VALUES, default: 'SSP' },
+    currency: { type: String, enum: CURRENCY_VALUES, default: 'SLE' },
     effectiveFrom: { type: Date, required: true },
     effectiveTo: { type: Date },
     items: { type: [feeItemSchema], default: [] },

@@ -20,7 +20,7 @@ const paymentSchema = new mongoose.Schema(
     academicYearId: { type: mongoose.Schema.Types.ObjectId, ref: 'AcademicYear', index: true },
     termId: { type: mongoose.Schema.Types.ObjectId, ref: 'Term', index: true },
     amount: { type: Number, required: true, min: 0 },
-    currency: { type: String, enum: CURRENCY_VALUES, default: 'SSP' },
+    currency: { type: String, enum: CURRENCY_VALUES, default: 'SLE' },
     method: {
       type: String,
       required: true,

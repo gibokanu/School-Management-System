@@ -51,7 +51,7 @@ export function StudentAdmissionsPage() {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(admissionSchema),
-    defaultValues: { gender: 'female', guardianRelationship: 'guardian' },
+    defaultValues: { gender: 'male', guardianRelationship: 'guardian' },
   });
 
   const mutation = useMutation({
@@ -80,7 +80,7 @@ export function StudentAdmissionsPage() {
     onSuccess: (payload) => {
       setMessage(`Admitted ${payload.data.student.admissionNumber}.`);
       queryClient.invalidateQueries({ queryKey: ['student-records'] });
-      reset({ gender: 'female', guardianRelationship: 'guardian' });
+      reset({ gender: 'male', guardianRelationship: 'guardian' });
     },
   });
 
@@ -91,7 +91,7 @@ export function StudentAdmissionsPage() {
     <section className="panel">
       <p className="eyebrow">People</p>
       <h2>Student admissions</h2>
-      <p>Capture the student record and at least one guardian before fees or attendance begin.</p>
+      <p>Record a boy and at least one guardian before fees or attendance begin.</p>
       {classLevels.isLoading || streams.isLoading ? (
         <p aria-live="polite">Loading admission setup...</p>
       ) : null}

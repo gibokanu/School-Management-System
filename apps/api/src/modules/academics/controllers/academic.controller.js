@@ -19,7 +19,7 @@ import {
   createGradingScale,
   createTerm,
   getRecord,
-  initializeSeniorClassLevels,
+  initializeSecondaryClassLevels,
   listAcademicYears,
   listModel,
   updateAcademicYear,
@@ -189,7 +189,7 @@ export const termController = {
 export const classLevelController = {
   list: async (req, res, next) => {
     try {
-      await initializeSeniorClassLevels(req, context(req));
+      await initializeSecondaryClassLevels(req, context(req));
       return json(res, { classLevels: await listModel(req, ClassLevel, { order: 1 }) });
     } catch (error) {
       return next(error);

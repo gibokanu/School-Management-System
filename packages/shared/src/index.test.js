@@ -37,6 +37,7 @@ describe('shared constants and schemas', () => {
     expect(CAPABILITIES.REPORT_EXPORT).toBe('report:export');
     expect(CAPABILITIES.PLATFORM_ADMIN).toBe('platform:admin');
     expect(CAPABILITIES.BACKUP_MANAGE).toBe('backup:manage');
+    expect(CURRENCIES.SLE).toBe('SLE');
     expect(CURRENCIES.SSP).toBe('SSP');
     expect(new Set(ROLE_VALUES).size).toBe(ROLE_VALUES.length);
     expect(new Set(CAPABILITY_VALUES).size).toBe(CAPABILITY_VALUES.length);

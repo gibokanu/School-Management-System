@@ -9,7 +9,7 @@ export const feeStructureSchema = z.object({
   termId: objectId.optional(),
   classLevelId: objectId,
   name: z.string().trim().min(1).max(160),
-  currency: z.enum(CURRENCY_VALUES).default('SSP'),
+  currency: z.enum(CURRENCY_VALUES).default('SLE'),
   effectiveFrom: z.coerce.date(),
   effectiveTo: z.coerce.date().optional(),
   status: z.enum(['draft', 'active', 'archived']).default('draft'),

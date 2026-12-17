@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { SCHOOL_PROFILE } from '@ssms/shared';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useLocation, useNavigate } from 'react-router';
@@ -44,10 +45,21 @@ export function LoginPage() {
   };
 
   return (
-    <main className="centered-page">
+    <main className="auth-layout">
+      <aside className="auth-hero">
+        <p className="auth-hero__mark" aria-hidden="true">
+          MB
+        </p>
+        <p className="auth-hero__kicker">{SCHOOL_PROFILE.shortName}</p>
+        <h2>{SCHOOL_PROFILE.name}</h2>
+        <p>{SCHOOL_PROFILE.addressLine}</p>
+        <p className="auth-hero__motto">{SCHOOL_PROFILE.motto}</p>
+        <p>{SCHOOL_PROFILE.mottoMeaning}</p>
+      </aside>
       <section className="auth-card" aria-labelledby="login-title">
-        <p className="eyebrow">School administration portal</p>
+        <p className="eyebrow">Staff portal</p>
         <h1 id="login-title">Sign in</h1>
+        <p>Use your school account to open the dashboard.</p>
         {error ? (
           <p role="alert" className="form-field__error">
             {error}

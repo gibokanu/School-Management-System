@@ -1,3 +1,5 @@
+import { SECONDARY_CLASS_LEVELS } from '@ssms/shared';
+
 import { AUDIT_ACTIONS, recordAuditEvent } from '../../../services/audit.service.js';
 import { AppError } from '../../../utils/app-error.js';
 import { AcademicYear } from '../models/AcademicYear.js';
@@ -7,13 +9,6 @@ import { GradingScale } from '../models/GradingScale.js';
 import { Stream } from '../models/Stream.js';
 import { Subject } from '../models/Subject.js';
 import { Term } from '../models/Term.js';
-
-export const SENIOR_CLASS_LEVELS = Object.freeze([
-  { name: 'Senior 1', code: 'S1', order: 1 },
-  { name: 'Senior 2', code: 'S2', order: 2 },
-  { name: 'Senior 3', code: 'S3', order: 3 },
-  { name: 'Senior 4', code: 'S4', order: 4 },
-]);
 
 function schoolIdOf(req) {
   if (!req.user.schoolId)
@@ -51,10 +46,10 @@ async function audit({ req, context, action, entityType, doc, before, after }) {
   });
 }
 
-export async function initializeSeniorClassLevels(req, context) {
+export async function initializeSecondaryClassLevels(req, context) {
   const schoolId = schoolIdOf(req);
   const created = [];
-  for (const item of SENIOR_CLASS_LEVELS) {
+  for (const item of SECONDARY_CLASS_LEVELS) {
     const existing = await ClassLevel.findOne({ schoolId, code: item.code });
     if (!existing) {
       const doc = await ClassLevel.create({

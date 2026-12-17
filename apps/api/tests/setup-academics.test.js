@@ -172,19 +172,21 @@ describe('school and academic setup', () => {
     expect(await Term.countDocuments({ status: 'active' })).toBe(1);
   });
 
-  it('initializes Senior 1 to Senior 4 and enforces class code uniqueness', async () => {
+  it('initializes JSS 1 to SSS 3 and enforces class code uniqueness', async () => {
     const { agent, token } = await auth();
     const list = await agent.get('/api/v1/class-levels').set(bearer(token));
     expect(list.body.data.classLevels.map((item) => item.name)).toEqual([
-      'Senior 1',
-      'Senior 2',
-      'Senior 3',
-      'Senior 4',
+      'JSS 1',
+      'JSS 2',
+      'JSS 3',
+      'SSS 1',
+      'SSS 2',
+      'SSS 3',
     ]);
     const duplicate = await agent
       .post('/api/v1/class-levels')
       .set(bearer(token))
-      .send({ name: 'Senior 1', code: 'S1', order: 1 });
+      .send({ name: 'JSS 1', code: 'JSS1', order: 1 });
     expect(duplicate.status).toBe(409);
   });
 
@@ -295,7 +297,7 @@ describe('school and academic setup', () => {
     const isolated = await authA.agent
       .patch(`/api/v1/class-levels/${other._id}`)
       .set(bearer(authA.token))
-      .send({ name: 'Senior 2' });
+      .send({ name: 'JSS 2' });
     expect(isolated.status).toBe(404);
 
     const teacherAuth = await auth(ROLES.TEACHER, 'TCHR', 't@example.com');

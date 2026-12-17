@@ -1,3 +1,4 @@
+import { SECONDARY_CLASS_LEVEL_NAMES } from '@ssms/shared';
 import { z } from 'zod';
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i);
@@ -19,9 +20,9 @@ export const termSchema = z.object({
 });
 
 export const classLevelSchema = z.object({
-  name: z.enum(['Senior 1', 'Senior 2', 'Senior 3', 'Senior 4']),
+  name: z.enum(SECONDARY_CLASS_LEVEL_NAMES),
   code: z.string().trim().min(2).max(12),
-  order: z.coerce.number().int().min(1).max(4),
+  order: z.coerce.number().int().min(1).max(SECONDARY_CLASS_LEVEL_NAMES.length),
 });
 
 export const streamSchema = z.object({

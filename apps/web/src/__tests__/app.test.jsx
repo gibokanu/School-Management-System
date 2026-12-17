@@ -609,7 +609,7 @@ describe('frontend foundation', () => {
         return {
           ok: true,
           status: 200,
-          json: async () => ({ data: { classLevels: [{ id: 'class-1', name: 'Senior 1' }] } }),
+          json: async () => ({ data: { classLevels: [{ id: 'class-1', name: 'JSS 1' }] } }),
         };
       }
       if (url.includes('/streams')) {
@@ -670,7 +670,7 @@ describe('frontend foundation', () => {
         return {
           ok: true,
           status: 200,
-          json: async () => ({ data: { classLevels: [{ id: 'class-1', name: 'Senior 1' }] } }),
+          json: async () => ({ data: { classLevels: [{ id: 'class-1', name: 'JSS 1' }] } }),
         };
       }
       if (url.includes('/streams')) {
@@ -1124,7 +1124,7 @@ describe('frontend foundation', () => {
         ok: true,
         status: 200,
         json: async () => ({
-          data: { classLevels: [{ id: 'class-1', name: 'Senior 1' }] },
+          data: { classLevels: [{ id: 'class-1', name: 'JSS 1' }] },
         }),
       })
       .mockResolvedValueOnce({
@@ -1145,7 +1145,7 @@ describe('frontend foundation', () => {
       user,
     });
 
-    expect(await screen.findByText(/Senior 1: class-1/i)).toBeInTheDocument();
+    expect(await screen.findByText(/JSS 1: class-1/i)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/admission number/i), {
       target: { value: 'ADM-002' },
     });

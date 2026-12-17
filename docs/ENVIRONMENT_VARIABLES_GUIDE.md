@@ -18,7 +18,7 @@
 | `CLIENT_URL`           | Yes      | Exact frontend origin allowed by CORS.                        |
 | `RATE_LIMIT_WINDOW_MS` | Yes      | Rate-limit window.                                            |
 | `RATE_LIMIT_MAX`       | Yes      | Request limit per window.                                     |
-| `DEFAULT_CURRENCY`     | Yes      | `SSP` or `USD`.                                               |
+| `DEFAULT_CURRENCY`     | Yes      | `SLE`, `USD`, or `SSP`. `SLE` is the Sierra Leonean leone.   |
 | `BACKUP_DIR`           | Yes      | Filesystem path used by backup scripts.                       |
 | `LOG_LEVEL`            | Yes      | Structured log level hint.                                    |
 | `RELEASE_VERSION`      | Yes      | Release identifier returned by diagnostics.                   |

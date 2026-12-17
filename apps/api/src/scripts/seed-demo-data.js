@@ -1,4 +1,4 @@
-import { ROLES, getCapabilitiesForRole } from '@ssms/shared';
+import { ROLES, SCHOOL_PROFILE, SECONDARY_CLASS_LEVELS, getCapabilitiesForRole } from '@ssms/shared';
 
 import { School } from '../models/School.js';
 import { User } from '../models/User.js';
@@ -25,13 +25,21 @@ import { connectMongo, disconnectMongo } from '../db/mongoose.js';
 import { hashPassword } from '../utils/password.js';
 import { isCliEntrypoint } from './script-entrypoint.js';
 
-const schoolCode = 'SHT';
+const schoolCode = SCHOOL_PROFILE.code;
+const retiredSchoolCodes = ['SHT'];
 const demoPassword = 'DemoPass123';
 
 async function resetDemoSchool() {
-  const school = await School.findOne({ normalizedCode: schoolCode });
-  if (!school) return;
-  const schoolId = school._id;
+  const schools = await School.find({
+    normalizedCode: { $in: [schoolCode, ...retiredSchoolCodes] },
+  });
+  for (const school of schools) {
+    await clearSchool(school._id);
+    await School.deleteOne({ _id: school._id });
+  }
+}
+
+async function clearSchool(schoolId) {
   await Promise.all([
     User.deleteMany({ schoolId }),
     AcademicYear.deleteMany({ schoolId }),
@@ -54,7 +62,6 @@ async function resetDemoSchool() {
     StudentResult.deleteMany({ schoolId }),
     ReportCard.deleteMany({ schoolId }),
   ]);
-  await School.deleteOne({ _id: schoolId });
 }
 
 async function createUser(schoolId, fullName, email, role) {
@@ -69,62 +76,69 @@ async function createUser(schoolId, fullName, email, role) {
 }
 
 function gradeFor(score) {
-  if (score >= 80) return { grade: 'A', remark: 'Excellent' };
-  if (score >= 70) return { grade: 'B', remark: 'Very good' };
-  if (score >= 60) return { grade: 'C', remark: 'Good' };
-  if (score >= 50) return { grade: 'D', remark: 'Satisfactory' };
-  return { grade: 'F', remark: 'Needs support' };
+  if (score >= 75) return { grade: 'A1', remark: 'Excellent' };
+  if (score >= 70) return { grade: 'B2', remark: 'Very good' };
+  if (score >= 65) return { grade: 'B3', remark: 'Good' };
+  if (score >= 60) return { grade: 'C4', remark: 'Credit' };
+  if (score >= 55) return { grade: 'C5', remark: 'Credit' };
+  if (score >= 50) return { grade: 'C6', remark: 'Credit' };
+  if (score >= 45) return { grade: 'D7', remark: 'Pass' };
+  if (score >= 40) return { grade: 'E8', remark: 'Pass' };
+  return { grade: 'F9', remark: 'Fail' };
 }
 
 export async function seedDemoData() {
   await connectMongo();
   await resetDemoSchool();
   const school = await School.create({
-    name: 'St. Theresa Secondary School - Juba',
+    name: SCHOOL_PROFILE.name,
     code: schoolCode,
     normalizedCode: schoolCode,
-    currency: 'SSP',
-    defaultCurrency: 'SSP',
-    phone: '+211912345678',
-    email: 'admin@sttheresa.example',
-    location: {
-      state: 'Central Equatoria',
-      county: 'Juba',
-      payam: 'Munuki',
-      boma: 'Hai Referendum',
-      landmark: 'Near Gudele Road',
+    currency: SCHOOL_PROFILE.currency,
+    defaultCurrency: SCHOOL_PROFILE.currency,
+    phone: SCHOOL_PROFILE.phone,
+    email: SCHOOL_PROFILE.email,
+    location: { ...SCHOOL_PROFILE.location },
+    academicSettings: {
+      supportedClassLevels: SECONDARY_CLASS_LEVELS.map((level) => level.name),
+      numberOfTerms: 3,
+      termNames: ['Term 1', 'Term 2', 'Term 3'],
     },
     receiptSettings: {
       receiptPrefix: schoolCode,
-      receiptPattern: 'SHT-{YEAR}-{TERM}-{SEQUENCE}',
+      receiptPattern: 'MBHS-{YEAR}-{TERM}-{SEQUENCE}',
       sequencePadding: 6,
       nextSequence: 1,
+    },
+    reportCardSettings: {
+      footerText: `${SCHOOL_PROFILE.name}, ${SCHOOL_PROFILE.addressLine}. ${SCHOOL_PROFILE.motto}.`,
+      signatureLabels: ['Class teacher', 'Principal'],
     },
   });
   const admin = await createUser(
     school._id,
-    'Mary Nyok',
-    'admin@sttheresa.example',
+    'James Kamara',
+    'admin@mbhs.example',
     ROLES.SCHOOL_ADMIN,
   );
   const bursar = await createUser(
     school._id,
-    'James Lual',
-    'bursar@sttheresa.example',
+    'Mariama Sesay',
+    'bursar@mbhs.example',
     ROLES.BURSAR,
   );
   const teacher = await createUser(
     school._id,
-    'Grace Achan',
-    'teacher@sttheresa.example',
+    'Abdul Conteh',
+    'teacher@mbhs.example',
     ROLES.TEACHER,
   );
 
   const year = await AcademicYear.create({
     schoolId: school._id,
-    name: '2026',
-    startDate: new Date('2026-01-05'),
-    endDate: new Date('2026-12-11'),
+    name: '2026/2027',
+    startDate: new Date('2026-09-07'),
+    endDate: new Date('2027-07-16'),
     status: 'active',
     createdBy: admin._id,
     updatedBy: admin._id,
@@ -135,8 +149,8 @@ export async function seedDemoData() {
       academicYearId: year._id,
       name: 'Term 1',
       order: 1,
-      startDate: new Date('2026-01-12'),
-      endDate: new Date('2026-04-03'),
+      startDate: new Date('2026-09-14'),
+      endDate: new Date('2026-12-18'),
       status: 'active',
       createdBy: admin._id,
       updatedBy: admin._id,
@@ -146,8 +160,8 @@ export async function seedDemoData() {
       academicYearId: year._id,
       name: 'Term 2',
       order: 2,
-      startDate: new Date('2026-05-04'),
-      endDate: new Date('2026-08-07'),
+      startDate: new Date('2027-01-11'),
+      endDate: new Date('2027-04-02'),
       createdBy: admin._id,
       updatedBy: admin._id,
     },
@@ -156,18 +170,18 @@ export async function seedDemoData() {
       academicYearId: year._id,
       name: 'Term 3',
       order: 3,
-      startDate: new Date('2026-09-07'),
-      endDate: new Date('2026-12-11'),
+      startDate: new Date('2027-04-19'),
+      endDate: new Date('2027-07-09'),
       createdBy: admin._id,
       updatedBy: admin._id,
     },
   ]);
   const classLevels = await ClassLevel.insertMany(
-    ['Senior 1', 'Senior 2', 'Senior 3', 'Senior 4'].map((name, index) => ({
+    SECONDARY_CLASS_LEVELS.map((level) => ({
       schoolId: school._id,
-      name,
-      code: `S${index + 1}`,
-      order: index + 1,
+      name: level.name,
+      code: level.code,
+      order: level.order,
       createdBy: admin._id,
       updatedBy: admin._id,
     })),
@@ -185,10 +199,15 @@ export async function seedDemoData() {
     ),
   );
   const subjects = await Subject.insertMany(
-    ['English', 'Mathematics', 'Biology', 'History'].map((name) => ({
+    [
+      { code: 'ENG', name: 'English Language' },
+      { code: 'MAT', name: 'Mathematics' },
+      { code: 'ISC', name: 'Integrated Science' },
+      { code: 'SOS', name: 'Social Studies' },
+    ].map((subject) => ({
       schoolId: school._id,
-      code: name.slice(0, 3).toUpperCase(),
-      name,
+      code: subject.code,
+      name: subject.name,
       applicableClassLevelIds: classLevels.map((item) => item._id),
       createdBy: admin._id,
       updatedBy: admin._id,
@@ -196,16 +215,20 @@ export async function seedDemoData() {
   );
   const gradingScale = await GradingScale.create({
     schoolId: school._id,
-    name: 'South Sudan Secondary Default',
-    passMark: 50,
+    name: 'WAEC Secondary',
+    passMark: 40,
     isDefault: true,
     status: 'active',
     bands: [
-      { min: 80, max: 100, grade: 'A', remark: 'Excellent' },
-      { min: 70, max: 79, grade: 'B', remark: 'Very good' },
-      { min: 60, max: 69, grade: 'C', remark: 'Good' },
-      { min: 50, max: 59, grade: 'D', remark: 'Satisfactory' },
-      { min: 0, max: 49, grade: 'F', remark: 'Needs support' },
+      { min: 75, max: 100, grade: 'A1', remark: 'Excellent' },
+      { min: 70, max: 74, grade: 'B2', remark: 'Very good' },
+      { min: 65, max: 69, grade: 'B3', remark: 'Good' },
+      { min: 60, max: 64, grade: 'C4', remark: 'Credit' },
+      { min: 55, max: 59, grade: 'C5', remark: 'Credit' },
+      { min: 50, max: 54, grade: 'C6', remark: 'Credit' },
+      { min: 45, max: 49, grade: 'D7', remark: 'Pass' },
+      { min: 40, max: 44, grade: 'E8', remark: 'Pass' },
+      { min: 0, max: 39, grade: 'F9', remark: 'Fail' },
     ],
     createdBy: admin._id,
     updatedBy: admin._id,
@@ -226,23 +249,23 @@ export async function seedDemoData() {
   });
 
   const names = [
-    ['Ayen', 'Deng', 'female'],
-    ['Bol', 'Majok', 'male'],
-    ['Nyandeng', 'Akech', 'female'],
-    ['Deng', 'Gatluak', 'male'],
-    ['Awut', 'Garang', 'female'],
-    ['Lual', 'Makuei', 'male'],
-    ['Adut', 'Chol', 'female'],
-    ['Mabior', 'Atem', 'male'],
+    ['Mohamed', 'Kamara'],
+    ['Abdul', 'Sesay'],
+    ['Ibrahim', 'Koroma'],
+    ['Joseph', 'Conteh'],
+    ['Samuel', 'Bangura'],
+    ['Alusine', 'Turay'],
+    ['Emmanuel', 'Jalloh'],
+    ['Sahr', 'Mansaray'],
   ];
   const students = [];
-  for (const [index, [firstName, lastName, gender]] of names.entries()) {
+  for (const [index, [firstName, lastName]] of names.entries()) {
     const guardian = await Guardian.create({
       schoolId: school._id,
-      firstName: `${lastName}`,
+      firstName: lastName,
       lastName: 'Family',
       relationship: index % 2 ? 'mother' : 'father',
-      phone: `+21191${String(2300000 + index).padStart(7, '0')}`,
+      phone: `+23276${String(560100 + index).padStart(6, '0')}`,
       address: school.location,
       createdBy: admin._id,
       updatedBy: admin._id,
@@ -254,17 +277,18 @@ export async function seedDemoData() {
     students.push(
       await Student.create({
         schoolId: school._id,
-        admissionNumber: `SHT-2026-${String(index + 1).padStart(3, '0')}`,
+        admissionNumber: `MBHS-2026-${String(index + 1).padStart(3, '0')}`,
         firstName,
         lastName,
-        gender,
-        dateOfBirth: new Date(`${2010 + (index % 4)}-05-12`),
+        gender: 'male',
+        dateOfBirth: new Date(`${2009 + (index % 6)}-03-15`),
         classLevelId: classLevel._id,
         streamId: stream._id,
         academicYearId: year._id,
         termId: terms[0]._id,
         guardianIds: [guardian._id],
         address: school.location,
+        nationality: 'Sierra Leonean',
         createdBy: admin._id,
         updatedBy: admin._id,
       }),
@@ -278,13 +302,13 @@ export async function seedDemoData() {
       termId: terms[0]._id,
       classLevelId: classLevel._id,
       name: `${classLevel.name} Term 1 Fees`,
-      currency: 'SSP',
+      currency: 'SLE',
       effectiveFrom: new Date('2026-01-01'),
       status: 'active',
       items: [
-        { name: 'Tuition', category: 'tuition', amount: 120000 + index * 15000 },
-        { name: 'Examination', category: 'examination', amount: 20000 },
-        { name: 'PTA', category: 'pta', amount: 10000 },
+        { name: 'Tuition', category: 'tuition', amount: 1500 + index * 200 },
+        { name: 'Examination', category: 'examination', amount: 250 },
+        { name: 'PTA', category: 'pta', amount: 100 },
       ],
       createdBy: bursar._id,
       updatedBy: bursar._id,
@@ -299,7 +323,7 @@ export async function seedDemoData() {
     const account = await StudentFeeAccount.create({
       schoolId: school._id,
       studentId: student._id,
-      currency: 'SSP',
+      currency: 'SLE',
       createdBy: bursar._id,
       updatedBy: bursar._id,
     });
@@ -347,10 +371,10 @@ export async function seedDemoData() {
       schoolId: school._id,
       studentId: student._id,
       paymentId: payment._id,
-      receiptNumber: `SHT-2026-T1-${String(receiptSequence).padStart(6, '0')}`,
+      receiptNumber: `MBHS-2026-T1-${String(receiptSequence).padStart(6, '0')}`,
       sequence: receiptSequence,
       amount: paidAmount,
-      currency: 'SSP',
+      currency: 'SLE',
       issuedBy: bursar._id,
     });
     payment.receiptId = receipt._id;
@@ -358,7 +382,7 @@ export async function seedDemoData() {
     receiptSequence += 1;
   }
 
-  const attendanceDates = ['2026-02-02', '2026-02-03', '2026-02-04'];
+  const attendanceDates = ['2026-10-05', '2026-10-06', '2026-10-07'];
   await AttendanceRecord.insertMany(
     students.flatMap((student, studentIndex) =>
       attendanceDates.map((date, dateIndex) => ({
@@ -385,7 +409,7 @@ export async function seedDemoData() {
     subjectId: subject._id,
     assessmentConfigurationId: assessmentConfig._id,
     gradingScaleId: gradingScale._id,
-    name: 'English Term 1',
+    name: 'English Language Term 1',
     maxScore: 100,
     status: 'active',
     createdBy: teacher._id,

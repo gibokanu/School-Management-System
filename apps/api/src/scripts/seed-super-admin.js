@@ -1,4 +1,4 @@
-import { ROLES, getCapabilitiesForRole } from '@ssms/shared';
+import { ROLES, SCHOOL_PROFILE, getCapabilitiesForRole } from '@ssms/shared';
 import { z } from 'zod';
 
 import { connectMongo, disconnectMongo } from '../db/mongoose.js';
@@ -21,16 +21,35 @@ export async function seedSuperAdmin(source = process.env) {
   const values = bootstrapSchema.parse(source);
   assertStrongPassword(values.BOOTSTRAP_ADMIN_PASSWORD);
 
+  const code = values.BOOTSTRAP_SCHOOL_CODE.trim().toUpperCase();
+  const isTargetSchool = code === SCHOOL_PROFILE.code;
   const school = await School.findOneAndUpdate(
-    { normalizedCode: values.BOOTSTRAP_SCHOOL_CODE.trim().toUpperCase() },
+    { normalizedCode: code },
     {
       $setOnInsert: {
         name: values.BOOTSTRAP_SCHOOL_NAME,
-        code: values.BOOTSTRAP_SCHOOL_CODE,
-        normalizedCode: values.BOOTSTRAP_SCHOOL_CODE.trim().toUpperCase(),
+        code,
+        normalizedCode: code,
+        ...(isTargetSchool
+          ? {
+              phone: SCHOOL_PROFILE.phone,
+              email: SCHOOL_PROFILE.email,
+              currency: SCHOOL_PROFILE.currency,
+              defaultCurrency: SCHOOL_PROFILE.currency,
+              location: { ...SCHOOL_PROFILE.location },
+              receiptSettings: {
+                receiptPrefix: SCHOOL_PROFILE.code,
+                receiptPattern: '{SCHOOL_CODE}-{YEAR}-{TERM}-{SEQUENCE}',
+              },
+              reportCardSettings: {
+                footerText: `${SCHOOL_PROFILE.name}, ${SCHOOL_PROFILE.addressLine}. ${SCHOOL_PROFILE.motto}.`,
+                signatureLabels: ['Class teacher', 'Principal'],
+              },
+            }
+          : {}),
       },
     },
-    { new: true, upsert: true },
+    { new: true, upsert: true, setDefaultsOnInsert: true },
   );
 
   const normalizedEmail = normalizeEmail(values.BOOTSTRAP_ADMIN_EMAIL);

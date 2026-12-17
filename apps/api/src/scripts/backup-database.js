@@ -23,7 +23,7 @@ export async function backupDatabase({ outputPath } = {}) {
   }
   const backup = {
     metadata: {
-      app: 'Secondary School Management System',
+      app: "Methodist Boys' High School",
       releaseVersion: env.RELEASE_VERSION,
       createdAt: new Date().toISOString(),
       sourceDatabase: mongoose.connection.name,

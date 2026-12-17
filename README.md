@@ -1,4 +1,4 @@
-# Secondary School Management System
+# Methodist Boys' High School
 
 [![Release](https://img.shields.io/badge/release-v1.0.0--rc1-blue)](https://github.com/Jur815/School-Management-System/releases/tag/v1.0.0-rc1)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.22.0-339933)](https://nodejs.org/)
@@ -7,18 +7,18 @@
 [![Tests](https://img.shields.io/badge/tests-104%20passing-brightgreen)](#testing)
 [![License](https://img.shields.io/badge/license-pending-lightgrey)](#license)
 
-> A modern Secondary School Management System built with React, Node.js, Express, and MongoDB for South Sudan and other African education systems.
+> School management system for Methodist Boys' High School, Kissy Mess Mess, Freetown, Sierra Leone.
 
 ## Project Overview
 
-The Secondary School Management System is a production-hardened MVP for managing the core operations of a secondary school. Version `v1.0.0-rc1` is feature-complete for controlled pilot deployment and focuses on school setup, admissions, attendance, student fees, assessments, result workflows, report cards, promotion, dashboards, reporting, RBAC, audit logging, backup/restore utilities, and operational documentation.
+This system manages Methodist Boys' High School at Kissy Mess Mess in Freetown. Version `v1.0.0-rc1` covers school setup, admissions, attendance, student fees, assessments, result workflows, report cards, promotion, dashboards, reporting, RBAC, audit logging, backup/restore utilities, and operational documentation.
 
-The system is designed for the South Sudan market first, with support for Senior 1 to Senior 4, local school configuration, SSP/USD currency configuration, term-based workflows, receipt numbering, and realistic South Sudan demo data.
+The school runs Junior Secondary (JSS 1 to JSS 3) and Senior Secondary (SSS 1 to SSS 3), three terms, and the Sierra Leonean leone (SLE). The motto is Laboramus Exspectantes, "We labour expecting."
 
 ## Key Features
 
 - School profile setup, receipt settings, report-card settings, academic settings, and feature flags
-- Academic years, terms, Senior 1 to Senior 4, classes, streams, subjects, grading scales, and assessment configurations
+- Academic years, terms, JSS 1 to SSS 3, classes, streams, subjects, grading scales, and assessment configurations
 - Student admissions, student records, guardians, user/staff access, and school-scoped records
 - Daily attendance registers, class/stream attendance, corrections, summaries, and attendance percentages
 - Fee structures, student fee accounts, ledger-derived balances, payments, discounts, waivers, immutable receipts, and finance reports
@@ -204,7 +204,7 @@ For staging or demonstrations only:
 npm run seed:demo
 ```
 
-The demo seed creates a realistic South Sudan school dataset for St. Theresa Secondary School - Juba.
+The demo seed creates a working dataset for Methodist Boys' High School, Kissy Mess Mess, Freetown. Fee amounts in that seed are sample figures in SLE, and the term dates are a working 2026/2027 calendar.
 
 ## Environment Variables
 
@@ -372,6 +372,6 @@ No license file has been committed yet. Until a license is added, all rights are
 
 ## Author
 
-Created for the South Sudan secondary school market by Peter Jur, with implementation support from Codex.
+Configured for Methodist Boys' High School, Kissy Mess Mess, Freetown, Sierra Leone. Created by Peter Jur, with implementation support from Codex.
 
 Repository: [github.com/Jur815/School-Management-System](https://github.com/Jur815/School-Management-System)

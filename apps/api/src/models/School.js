@@ -1,4 +1,4 @@
-import { CURRENCY_VALUES } from '@ssms/shared';
+import { CURRENCY_VALUES, SCHOOL_PROFILE, SECONDARY_CLASS_LEVEL_NAMES } from '@ssms/shared';
 import mongoose from 'mongoose';
 
 const schoolSchema = new mongoose.Schema(
@@ -8,8 +8,8 @@ const schoolSchema = new mongoose.Schema(
     normalizedCode: { type: String, required: true, trim: true, uppercase: true, unique: true },
     logoUrl: { type: String, trim: true },
     stampUrl: { type: String, trim: true },
-    currency: { type: String, enum: CURRENCY_VALUES, default: 'SSP' },
-    defaultCurrency: { type: String, enum: CURRENCY_VALUES, default: 'SSP' },
+    currency: { type: String, enum: CURRENCY_VALUES, default: SCHOOL_PROFILE.currency },
+    defaultCurrency: { type: String, enum: CURRENCY_VALUES, default: SCHOOL_PROFILE.currency },
     phone: { type: String, trim: true },
     email: { type: String, trim: true, lowercase: true },
     location: {
@@ -21,7 +21,7 @@ const schoolSchema = new mongoose.Schema(
     },
     receiptPrefix: { type: String, trim: true, uppercase: true },
     receiptSettings: {
-      receiptPrefix: { type: String, trim: true, uppercase: true, default: 'SSMS' },
+      receiptPrefix: { type: String, trim: true, uppercase: true, default: SCHOOL_PROFILE.code },
       receiptPattern: {
         type: String,
         trim: true,
@@ -51,7 +51,7 @@ const schoolSchema = new mongoose.Schema(
     academicSettings: {
       supportedClassLevels: {
         type: [String],
-        default: ['Senior 1', 'Senior 2', 'Senior 3', 'Senior 4'],
+        default: () => [...SECONDARY_CLASS_LEVEL_NAMES],
       },
       numberOfTerms: { type: Number, default: 3 },
       termNames: { type: [String], default: ['Term 1', 'Term 2', 'Term 3'] },

@@ -7,7 +7,7 @@ import { FormField } from '../components/FormField.jsx';
 
 export function FeeStructuresPage() {
   const [form, setForm] = useState({
-    name: 'Senior 1 Term Fees',
+    name: 'JSS 1 Term Fees',
     academicYearId: '',
     termId: '',
     classLevelId: '',
