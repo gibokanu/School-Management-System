@@ -2,12 +2,6 @@ import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
-import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
-
-import { School } from '../models/School.js';
-import { backupDatabase } from './backup-database.js';
-import { restoreDatabase } from './restore-database.js';
 import { isCliEntrypoint } from './script-entrypoint.js';
 
 function argValue(name) {
@@ -20,29 +14,47 @@ function hasFlag(name) {
 }
 
 async function selfTest() {
-  const mongo = await MongoMemoryServer.create();
-  const originalUri = process.env.MONGODB_URI;
-  process.env.MONGODB_URI = mongo.getUri();
-  const dir = join(tmpdir(), `ssms-restore-verify-${Date.now()}`);
-  await mkdir(dir, { recursive: true });
-  await mongoose.connect(process.env.MONGODB_URI);
-  await School.create({ name: 'Restore Verification School', code: 'RVS', normalizedCode: 'RVS' });
-  const backup = await backupDatabase({ outputPath: join(dir, 'backup.json') });
-  await School.deleteMany({});
-  await restoreDatabase({ inputPath: backup.path });
-  const restoredSchools = await School.countDocuments({ normalizedCode: 'RVS' });
-  await mongoose.disconnect();
-  await rm(dir, { recursive: true, force: true });
-  await mongo.stop();
-  if (originalUri) process.env.MONGODB_URI = originalUri;
-  if (restoredSchools !== 1) throw new Error('Restore verification failed.');
-  return { verified: true, restoredSchools };
+  const { withTestDatabase } = await import('../test/test-postgres.js');
+  return withTestDatabase(async () => {
+    const { School } = await import('../models/School.js');
+    const { User } = await import('../models/User.js');
+    const { backupDatabase } = await import('./backup-database.js');
+    const { restoreDatabase } = await import('./restore-database.js');
+    const dir = join(tmpdir(), `ssms-restore-verify-${Date.now()}`);
+    await mkdir(dir, { recursive: true });
+    try {
+      const school = await School.create({ name: 'Restore Verification School', code: 'RVS' });
+      await User.create({
+        schoolId: school._id,
+        fullName: 'Restore Check',
+        email: 'restore@example.com',
+        role: 'school_admin',
+        passwordHash: 'restore-check-hash',
+      });
+      const backup = await backupDatabase({ outputPath: join(dir, 'backup.json') });
+      await School.deleteMany({});
+      await User.deleteMany({});
+      await restoreDatabase({ inputPath: backup.path });
+      const restoredSchools = await School.countDocuments({ _id: school._id });
+      const user = await User.findOne({ schoolId: school._id }).select('+passwordHash');
+      if (restoredSchools !== 1 || user?.passwordHash !== 'restore-check-hash')
+        throw new Error('Restore verification failed.');
+      return { verified: true, restoredSchools };
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+}
+
+async function verifyFile(inputPath) {
+  const { restoreDatabase } = await import('./restore-database.js');
+  return restoreDatabase({ inputPath, dryRun: true });
 }
 
 if (isCliEntrypoint(import.meta.url)) {
   const runner = hasFlag('--self-test')
     ? selfTest()
-    : restoreDatabase({ inputPath: argValue('--file'), dryRun: true });
+    : verifyFile(argValue('--file'));
   runner
     .then((result) => console.log(JSON.stringify(result, null, 2)))
     .catch((error) => {

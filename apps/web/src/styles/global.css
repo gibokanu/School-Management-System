@@ -543,3 +543,142 @@ p {
     gap: var(--space-3);
   }
 }
+
+.sidebar__crest {
+  background: #fff;
+  border-radius: 10px;
+  flex-shrink: 0;
+  height: 46px;
+  padding: 3px;
+  width: auto;
+}
+
+.auth-hero__crest {
+  align-self: flex-start;
+  background: #fff;
+  border-radius: 14px;
+  display: block;
+  height: 92px;
+  margin-bottom: var(--space-6);
+  padding: 8px;
+  width: 68px;
+}
+
+.school-hero {
+  overflow: hidden;
+  padding: 0;
+}
+
+.school-hero__photo {
+  display: block;
+  height: 220px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.school-hero__body {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+.school-hero__body > div {
+  flex: 1;
+  min-width: 260px;
+}
+
+.school-hero__crest {
+  background: #fff;
+  border: 1px solid rgba(4, 41, 84, 0.12);
+  border-radius: 12px;
+  height: 110px;
+  padding: 6px;
+  width: auto;
+}
+
+.school-hero__anniversary {
+  border-radius: 12px;
+  height: 110px;
+  width: auto;
+}
+
+.school-hero__motto {
+  font-weight: 700;
+}
+
+.school-timeline {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.school-timeline > div {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 72px 1fr;
+}
+
+.school-timeline dt {
+  color: var(--color-navy);
+  font-weight: 700;
+  margin: 0;
+}
+
+.school-timeline dd {
+  margin: 0;
+}
+
+.school-photo {
+  margin: var(--space-5) 0 0;
+  max-width: 640px;
+}
+
+.school-photo img {
+  border-radius: 12px;
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.school-photo figcaption {
+  margin-top: var(--space-2);
+}
+
+.school-crest {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.school-crest img {
+  height: 180px;
+  width: auto;
+}
+
+.school-crest .compact-list {
+  flex: 1;
+  min-width: 260px;
+}
+
+.house-chip {
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 50%;
+  display: inline-block;
+  height: 14px;
+  margin-right: var(--space-2);
+  vertical-align: -2px;
+  width: 14px;
+}
+
+.school-verses {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.school-verse p {
+  margin: 0 0 2px;
+}

@@ -250,7 +250,8 @@ describe('frontend foundation', () => {
       logout: vi.fn(),
       logoutAll: vi.fn(),
     });
-    expect(screen.getByRole('link', { name: /school/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'School' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /our school/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /academic years/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /admissions/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /students/i })).toBeInTheDocument();

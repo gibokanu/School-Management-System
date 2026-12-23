@@ -4,7 +4,7 @@
 
 - Node.js `>=22.22.0`
 - npm
-- MongoDB database
+- PostgreSQL 15 or newer (for example a Neon project)
 
 ## Local Setup
 
@@ -12,6 +12,8 @@
 npm install
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
+# Set DATABASE_URL and DIRECT_URL in apps/api/.env, then create the tables:
+npm run db:deploy --workspace apps/api
 npm run dev
 ```
 
@@ -27,7 +29,7 @@ Remove bootstrap secrets after the first administrator is created.
 
 ## Demo Data
 
-For staging/demo only:
+For staging/demo only. This deletes and recreates the school with code `MBHS` in the configured database:
 
 ```bash
 npm run seed:demo

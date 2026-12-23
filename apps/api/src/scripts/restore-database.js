@@ -1,9 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
-import mongoose from 'mongoose';
-
 import { env } from '../config/env.js';
-import { connectMongo, disconnectMongo } from '../db/mongoose.js';
+import { getModel } from '../db/model.js';
+import { connectDatabase, disconnectDatabase, prisma } from '../db/prisma.js';
 import { logger } from '../utils/logger.js';
 import { registeredModelNames } from './model-registry.js';
 import { isCliEntrypoint } from './script-entrypoint.js';
@@ -38,7 +37,7 @@ export async function restoreDatabase({ inputPath, dryRun = false } = {}) {
   const backup = await readBackup(inputPath);
   const collectionNames = new Set(Object.keys(backup.collections));
   const missing = registeredModelNames
-    .map((modelName) => mongoose.model(modelName).collection.name)
+    .map((modelName) => getModel(modelName).collectionName)
     .filter((collectionName) => !collectionNames.has(collectionName));
   if (missing.length) {
     throw new Error(`Backup is missing collections: ${missing.join(', ')}`);
@@ -51,14 +50,14 @@ export async function restoreDatabase({ inputPath, dryRun = false } = {}) {
       documents: Object.values(backup.collections).reduce((total, rows) => total + rows.length, 0),
     };
   }
-  await connectMongo();
-  for (const modelName of registeredModelNames) {
-    const model = mongoose.model(modelName);
-    const collectionName = model.collection.name;
-    await model.deleteMany({});
-    const docs = backup.collections[collectionName] ?? [];
-    if (docs.length) await model.collection.insertMany(docs);
-  }
+  await connectDatabase();
+  // One transaction: a backup that fails to load leaves the current data alone.
+  await prisma.$transaction(
+    registeredModelNames.flatMap((modelName) => {
+      const model = getModel(modelName);
+      return model.replaceAllOperations(backup.collections[model.collectionName] ?? []);
+    }),
+  );
   return {
     dryRun: false,
     restoredAt: new Date().toISOString(),
@@ -72,7 +71,7 @@ if (isCliEntrypoint(import.meta.url)) {
       logger.info('restore_completed', result);
       console.log(JSON.stringify(result, null, 2));
     })
-    .finally(disconnectMongo)
+    .finally(disconnectDatabase)
     .catch((error) => {
       logger.error('restore_failed', { message: error.message });
       process.exitCode = 1;

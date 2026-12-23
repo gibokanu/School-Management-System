@@ -1,6 +1,7 @@
+import { SCHOOL_HOUSE_NAMES } from '@ssms/shared';
 import { z } from 'zod';
 
-const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Expected a valid MongoDB ObjectId.');
+const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Expected a valid record id.');
 const optionalText = z.string().trim().max(160).optional();
 const phone = z.string().trim().min(7).max(32);
 
@@ -39,6 +40,7 @@ export const studentAdmissionSchema = z.object({
   dateOfBirth: z.coerce.date(),
   classLevelId: objectId,
   streamId: objectId,
+  house: z.enum(SCHOOL_HOUSE_NAMES).optional(),
   academicYearId: objectId.optional(),
   termId: objectId.optional(),
   guardianIds: z.array(objectId).default([]),

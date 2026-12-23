@@ -44,11 +44,12 @@ function listQuery(req) {
     if (req.query[key]) filter[key] = req.query[key];
   }
   if (req.query.search) {
+    const search = String(req.query.search);
     filter.$or = [
-      { admissionNumber: new RegExp(req.query.search, 'i') },
-      { firstName: new RegExp(req.query.search, 'i') },
-      { lastName: new RegExp(req.query.search, 'i') },
-      { phone: new RegExp(req.query.search, 'i') },
+      { admissionNumber: { $contains: search } },
+      { firstName: { $contains: search } },
+      { lastName: { $contains: search } },
+      { phone: { $contains: search } },
     ];
   }
   return filter;

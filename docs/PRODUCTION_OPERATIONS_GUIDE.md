@@ -5,7 +5,7 @@
 External uptime monitoring should check:
 
 - `GET /api/v1/health` for API liveness.
-- `GET /api/v1/readiness` for API plus MongoDB readiness.
+- `GET /api/v1/readiness` for API plus database readiness.
 
 Structured JSON logs include timestamps, levels and event names. Forward stdout/stderr to the hosting provider's log system.
 

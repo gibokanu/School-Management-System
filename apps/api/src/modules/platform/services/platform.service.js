@@ -1,5 +1,4 @@
-import mongoose from 'mongoose';
-
+import { prisma } from '../../../db/prisma.js';
 import { AuditLog } from '../../../models/AuditLog.js';
 import { School } from '../../../models/School.js';
 import { User } from '../../../models/User.js';
@@ -84,36 +83,24 @@ async function audit(req, action, summary, context = {}) {
 }
 
 async function financeSummary(req) {
-  const schoolId = new mongoose.Types.ObjectId(schoolIdOf(req).toString());
-  const [collections, balances] = await Promise.all([
-    Payment.aggregate([
-      { $match: { schoolId } },
-      { $group: { _id: null, amount: { $sum: '$amount' } } },
-    ]),
-    FeeLedgerEntry.aggregate([
-      { $match: { schoolId } },
-      {
-        $group: {
-          _id: '$studentId',
-          debit: { $sum: '$debit' },
-          credit: { $sum: '$credit' },
-        },
-      },
-      {
-        $group: {
-          _id: null,
-          outstanding: { $sum: { $max: [{ $subtract: ['$debit', '$credit'] }, 0] } },
-          studentsWithBalances: {
-            $sum: { $cond: [{ $gt: [{ $subtract: ['$debit', '$credit'] }, 0] }, 1, 0] },
-          },
-        },
-      },
-    ]),
+  const schoolId = schoolIdOf(req);
+  const [collections, [balances]] = await Promise.all([
+    Payment.sum({ schoolId }, ['amount']),
+    prisma.$queryRaw`
+      SELECT
+        COALESCE(SUM(GREATEST(balance, 0)), 0)::float8 AS "outstanding",
+        (COUNT(*) FILTER (WHERE balance > 0))::int AS "studentsWithBalances"
+      FROM (
+        SELECT SUM("debit" - "credit") AS balance
+        FROM "FeeLedgerEntry"
+        WHERE "schoolId" = ${schoolId}
+        GROUP BY "studentId"
+      ) AS student_balances`,
   ]);
   return {
-    collections: collections[0]?.amount ?? 0,
-    outstandingBalances: balances[0]?.outstanding ?? 0,
-    studentsWithBalances: balances[0]?.studentsWithBalances ?? 0,
+    collections: collections.amount,
+    outstandingBalances: balances.outstanding,
+    studentsWithBalances: balances.studentsWithBalances,
   };
 }
 
@@ -426,7 +413,7 @@ export async function updatePlatformConfig(req, data, context) {
   const school = await School.findById(schoolIdOf(req));
   const before = await getPlatformConfig(req);
   for (const key of ['featureFlags', 'maintenanceMode', 'platformSettings']) {
-    if (data[key]) school.set(key, { ...school[key]?.toObject?.(), ...data[key] });
+    if (data[key]) school.set(key, { ...school[key], ...data[key] });
   }
   await school.save();
   const after = await getPlatformConfig(req);

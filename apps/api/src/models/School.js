@@ -1,93 +1,101 @@
 import { CURRENCY_VALUES, SCHOOL_PROFILE, SECONDARY_CLASS_LEVEL_NAMES } from '@ssms/shared';
-import mongoose from 'mongoose';
 
-const schoolSchema = new mongoose.Schema(
-  {
-    name: { type: String, required: true, trim: true, maxlength: 160 },
-    code: { type: String, required: true, trim: true, uppercase: true, unique: true },
-    normalizedCode: { type: String, required: true, trim: true, uppercase: true, unique: true },
-    logoUrl: { type: String, trim: true },
-    stampUrl: { type: String, trim: true },
-    currency: { type: String, enum: CURRENCY_VALUES, default: SCHOOL_PROFILE.currency },
-    defaultCurrency: { type: String, enum: CURRENCY_VALUES, default: SCHOOL_PROFILE.currency },
-    phone: { type: String, trim: true },
-    email: { type: String, trim: true, lowercase: true },
-    location: {
-      state: { type: String, trim: true },
-      county: { type: String, trim: true },
-      payam: { type: String, trim: true },
-      boma: { type: String, trim: true },
-      landmark: { type: String, trim: true },
-    },
-    receiptPrefix: { type: String, trim: true, uppercase: true },
-    receiptSettings: {
-      receiptPrefix: { type: String, trim: true, uppercase: true, default: SCHOOL_PROFILE.code },
-      receiptPattern: {
-        type: String,
-        trim: true,
-        default: '{SCHOOL_CODE}-{YEAR}-{TERM}-{SEQUENCE}',
-      },
-      sequencePadding: { type: Number, default: 6 },
-      resetPolicy: { type: String, enum: ['never', 'yearly', 'termly'], default: 'yearly' },
-      nextSequence: { type: Number, default: 1 },
-      includeSchoolCode: { type: Boolean, default: true },
-      includeAcademicYear: { type: Boolean, default: true },
-      includeTerm: { type: Boolean, default: true },
-    },
-    reportCardSettings: {
-      showSchoolLogo: { type: Boolean, default: true },
-      showSchoolStamp: { type: Boolean, default: true },
-      showAttendance: { type: Boolean, default: true },
-      showPosition: { type: Boolean, default: false },
-      showFeeNote: { type: Boolean, default: false },
-      showClassTeacherComment: { type: Boolean, default: true },
-      showHeadteacherComment: { type: Boolean, default: true },
-      showPromotionDecision: { type: Boolean, default: true },
-      footerText: { type: String, trim: true },
-      signatureLabels: [{ type: String, trim: true }],
-      formatStatus: { type: String, default: 'pending_pilot_confirmation' },
-    },
-    gradingSettings: { type: mongoose.Schema.Types.Mixed, default: {} },
-    academicSettings: {
-      supportedClassLevels: {
-        type: [String],
+import { defineModel, json, lowerText, oneOf, trimmed, upperCode } from '../db/model.js';
+import { prisma } from '../db/prisma.js';
+
+const settings = (shape) => json.object(shape, { default: () => ({}) });
+
+export const School = defineModel('School', {
+  collection: 'schools',
+  fields: {
+    name: { trim: true, maxlength: 160 },
+    code: upperCode,
+    normalizedCode: upperCode,
+    logoUrl: trimmed,
+    stampUrl: trimmed,
+    currency: oneOf(CURRENCY_VALUES),
+    defaultCurrency: oneOf(CURRENCY_VALUES),
+    phone: trimmed,
+    email: lowerText,
+    location: json.object({
+      state: json.text(),
+      county: json.text(),
+      payam: json.text(),
+      boma: json.text(),
+      landmark: json.text(),
+    }),
+    receiptPrefix: upperCode,
+    receiptSettings: settings({
+      receiptPrefix: json.text({ uppercase: true, default: SCHOOL_PROFILE.code }),
+      receiptPattern: json.text({ default: '{SCHOOL_CODE}-{YEAR}-{TERM}-{SEQUENCE}' }),
+      sequencePadding: json.number({ default: 6 }),
+      resetPolicy: json.text({ enum: ['never', 'yearly', 'termly'], default: 'yearly' }),
+      nextSequence: json.number({ default: 1 }),
+      includeSchoolCode: json.bool({ default: true }),
+      includeAcademicYear: json.bool({ default: true }),
+      includeTerm: json.bool({ default: true }),
+    }),
+    reportCardSettings: settings({
+      showSchoolLogo: json.bool({ default: true }),
+      showSchoolStamp: json.bool({ default: true }),
+      showAttendance: json.bool({ default: true }),
+      showPosition: json.bool({ default: false }),
+      showFeeNote: json.bool({ default: false }),
+      showClassTeacherComment: json.bool({ default: true }),
+      showHeadteacherComment: json.bool({ default: true }),
+      showPromotionDecision: json.bool({ default: true }),
+      footerText: json.text(),
+      signatureLabels: json.list(json.text(), { default: () => [] }),
+      formatStatus: json.text({ default: 'pending_pilot_confirmation' }),
+    }),
+    gradingSettings: json.any({ default: () => ({}) }),
+    academicSettings: settings({
+      supportedClassLevels: json.list(json.text(), {
         default: () => [...SECONDARY_CLASS_LEVEL_NAMES],
-      },
-      numberOfTerms: { type: Number, default: 3 },
-      termNames: { type: [String], default: ['Term 1', 'Term 2', 'Term 3'] },
-    },
-    featureFlags: {
-      reportingExports: { type: Boolean, default: true },
-      maintenanceMode: { type: Boolean, default: false },
-      gpa: { type: Boolean, default: false },
-      ranking: { type: Boolean, default: true },
-    },
-    maintenanceMode: {
-      enabled: { type: Boolean, default: false },
-      message: { type: String, trim: true },
-      scheduledFrom: { type: Date },
-      scheduledTo: { type: Date },
-    },
-    platformSettings: {
-      backupRetentionDays: { type: Number, default: 30 },
-      cacheTtlSeconds: { type: Number, default: 60 },
-      exportRowLimit: { type: Number, default: 10000 },
-    },
-    status: {
-      type: String,
-      enum: ['active', 'disabled', 'archived'],
-      default: 'active',
-      index: true,
-    },
+      }),
+      numberOfTerms: json.number({ default: 3 }),
+      termNames: json.list(json.text(), { default: () => ['Term 1', 'Term 2', 'Term 3'] }),
+    }),
+    featureFlags: settings({
+      reportingExports: json.bool({ default: true }),
+      maintenanceMode: json.bool({ default: false }),
+      gpa: json.bool({ default: false }),
+      ranking: json.bool({ default: true }),
+    }),
+    maintenanceMode: settings({
+      enabled: json.bool({ default: false }),
+      message: json.text(),
+      scheduledFrom: json.date(),
+      scheduledTo: json.date(),
+    }),
+    platformSettings: settings({
+      backupRetentionDays: json.number({ default: 30 }),
+      cacheTtlSeconds: json.number({ default: 60 }),
+      exportRowLimit: json.number({ default: 10000 }),
+    }),
+    status: oneOf(['active', 'disabled', 'archived']),
   },
-  { timestamps: true },
-);
-
-schoolSchema.pre('validate', function normalizeSchool(next) {
-  if (this.code) this.normalizedCode = this.code.trim().toUpperCase();
-  next();
+  beforeValidate(school) {
+    if (school.code) school.normalizedCode = school.code;
+  },
 });
 
-schoolSchema.index({ status: 1, normalizedCode: 1 });
-
-export const School = mongoose.model('School', schoolSchema);
+/**
+ * Atomically reserves the next receipt number for a school. Returns the school
+ * as it was before the increment, or null when it does not exist.
+ */
+export async function reserveReceiptSequence(schoolId) {
+  const [reserved] = await prisma.$queryRaw`
+    UPDATE "School"
+    SET "receiptSettings" = jsonb_set(
+      COALESCE("receiptSettings", '{}'::jsonb),
+      '{nextSequence}',
+      to_jsonb(COALESCE(("receiptSettings"->>'nextSequence')::int, 1) + 1)
+    )
+    WHERE "id" = ${schoolId}
+    RETURNING ("receiptSettings"->>'nextSequence')::int - 1 AS "sequence"`;
+  if (!reserved) return null;
+  const school = await School.findById(schoolId);
+  school.receiptSettings.nextSequence = reserved.sequence;
+  return school;
+}

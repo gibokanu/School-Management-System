@@ -1,10 +1,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-import mongoose from 'mongoose';
-
 import { env } from '../config/env.js';
-import { connectMongo, disconnectMongo } from '../db/mongoose.js';
+import { getModel } from '../db/model.js';
+import { connectDatabase, disconnectDatabase } from '../db/prisma.js';
 import { logger } from '../utils/logger.js';
 import { registeredModelNames } from './model-registry.js';
 import { isCliEntrypoint } from './script-entrypoint.js';
@@ -15,18 +14,18 @@ function argValue(name) {
 }
 
 export async function backupDatabase({ outputPath } = {}) {
-  await connectMongo();
+  await connectDatabase();
   const collections = {};
   for (const modelName of registeredModelNames) {
-    const model = mongoose.model(modelName);
-    collections[model.collection.name] = await model.collection.find({}).toArray();
+    const model = getModel(modelName);
+    collections[model.collectionName] = await model.exportRows();
   }
   const backup = {
     metadata: {
       app: "Methodist Boys' High School",
       releaseVersion: env.RELEASE_VERSION,
       createdAt: new Date().toISOString(),
-      sourceDatabase: mongoose.connection.name,
+      sourceDatabase: new URL(env.DATABASE_URL).pathname.slice(1),
       collectionCount: Object.keys(collections).length,
     },
     collections,
@@ -49,7 +48,7 @@ if (isCliEntrypoint(import.meta.url)) {
       logger.info('backup_completed', result);
       console.log(JSON.stringify(result, null, 2));
     })
-    .finally(disconnectMongo)
+    .finally(disconnectDatabase)
     .catch((error) => {
       logger.error('backup_failed', { message: error.message });
       process.exitCode = 1;

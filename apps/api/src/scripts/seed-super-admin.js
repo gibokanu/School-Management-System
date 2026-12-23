@@ -1,7 +1,7 @@
 import { ROLES, SCHOOL_PROFILE, getCapabilitiesForRole } from '@ssms/shared';
 import { z } from 'zod';
 
-import { connectMongo, disconnectMongo } from '../db/mongoose.js';
+import { connectDatabase, disconnectDatabase } from '../db/prisma.js';
 import { School } from '../models/School.js';
 import { User } from '../models/User.js';
 import { AUDIT_ACTIONS, recordAuditEvent } from '../services/audit.service.js';
@@ -49,7 +49,7 @@ export async function seedSuperAdmin(source = process.env) {
           : {}),
       },
     },
-    { new: true, upsert: true, setDefaultsOnInsert: true },
+    { upsert: true },
   );
 
   const normalizedEmail = normalizeEmail(values.BOOTSTRAP_ADMIN_EMAIL);
@@ -81,13 +81,13 @@ export async function seedSuperAdmin(source = process.env) {
 
 if (isCliEntrypoint(import.meta.url)) {
   try {
-    await connectMongo();
+    await connectDatabase();
     const result = await seedSuperAdmin();
     console.log(
       `Bootstrap complete. schoolCode=${result.schoolCode} adminEmail=${result.adminEmail} created=${result.created}`,
     );
     console.log('Remove BOOTSTRAP_* environment variables after confirming administrator access.');
   } finally {
-    await disconnectMongo();
+    await disconnectDatabase();
   }
 }

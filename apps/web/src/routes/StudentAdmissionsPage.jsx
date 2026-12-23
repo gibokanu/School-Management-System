@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { SCHOOL_HOUSE_NAMES, SCHOOL_HOUSES } from '@ssms/shared';
+
 import { apiRequest } from '../api/client.js';
 import { Button } from '../components/Button.jsx';
 import { FormField } from '../components/FormField.jsx';
@@ -17,6 +19,10 @@ const admissionSchema = z.object({
   dateOfBirth: z.string().min(1, 'Date of birth is required.'),
   classLevelId: z.string().min(1, 'Class level is required.'),
   streamId: z.string().min(1, 'Stream is required.'),
+  house: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.enum(SCHOOL_HOUSE_NAMES, { message: 'Choose a valid school house.' }).optional(),
+  ),
   guardianFirstName: z.string().min(1, 'Guardian first name is required.'),
   guardianLastName: z.string().min(1, 'Guardian last name is required.'),
   guardianRelationship: z.string().min(1, 'Guardian relationship is required.'),
@@ -51,7 +57,7 @@ export function StudentAdmissionsPage() {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(admissionSchema),
-    defaultValues: { gender: 'male', guardianRelationship: 'guardian' },
+    defaultValues: { gender: 'male', guardianRelationship: 'guardian', house: '' },
   });
 
   const mutation = useMutation({
@@ -67,6 +73,7 @@ export function StudentAdmissionsPage() {
           dateOfBirth: values.dateOfBirth,
           classLevelId: values.classLevelId,
           streamId: values.streamId,
+          house: values.house || undefined,
           guardians: [
             {
               firstName: values.guardianFirstName,
@@ -80,7 +87,7 @@ export function StudentAdmissionsPage() {
     onSuccess: (payload) => {
       setMessage(`Admitted ${payload.data.student.admissionNumber}.`);
       queryClient.invalidateQueries({ queryKey: ['student-records'] });
-      reset({ gender: 'male', guardianRelationship: 'guardian' });
+      reset({ gender: 'male', guardianRelationship: 'guardian', house: '' });
     },
   });
 
@@ -152,6 +159,22 @@ export function StudentAdmissionsPage() {
           {...register('streamId')}
         />
         <p className="form-help">{optionHelp(streamItems)}</p>
+        <div className="form-field">
+          <label htmlFor="house">House</label>
+          <select id="house" aria-invalid={Boolean(errors.house)} {...register('house')}>
+            <option value="">Select house (optional)</option>
+            {SCHOOL_HOUSES.map((house) => (
+              <option key={house.name} value={house.name}>
+                {house.name} House ({house.color}) &mdash; {house.motto}
+              </option>
+            ))}
+          </select>
+          {errors.house ? (
+            <p className="form-field__error" id="house-error">
+              {errors.house.message}
+            </p>
+          ) : null}
+        </div>
         <FormField
           id="guardianFirstName"
           label="Guardian first name"

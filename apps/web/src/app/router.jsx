@@ -24,6 +24,7 @@ import { PlatformAdminPage } from '../routes/PlatformAdminPage.jsx';
 import { ReportCardsPage } from '../routes/ReportCardsPage.jsx';
 import { ReportingCenterPage } from '../routes/ReportingCenterPage.jsx';
 import { ResultsWorkflowPage } from '../routes/ResultsWorkflowPage.jsx';
+import { SchoolProfilePage } from '../routes/SchoolProfilePage.jsx';
 import { StudentAdmissionsPage } from '../routes/StudentAdmissionsPage.jsx';
 import { StudentRecordsPage } from '../routes/StudentRecordsPage.jsx';
 import { ChangePasswordPage } from '../routes/ChangePasswordPage.jsx';
@@ -46,6 +47,7 @@ export function AppRouter() {
         <Route index element={<DashboardPage />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="change-password" element={<ChangePasswordPage />} />
+        <Route path="our-school" element={<SchoolProfilePage />} />
         <Route
           path="users"
           element={

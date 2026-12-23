@@ -2,7 +2,7 @@
 
 - [ ] Production API environment variables configured.
 - [ ] Production web environment variables configured.
-- [ ] MongoDB production database provisioned.
+- [ ] PostgreSQL production database provisioned and migrated.
 - [ ] JWT secrets rotated and stored securely.
 - [ ] HTTPS enabled for web and API.
 - [ ] CORS `CLIENT_URL` matches production web origin.

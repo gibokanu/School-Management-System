@@ -1,6 +1,5 @@
-import mongoose from 'mongoose';
-
-import { School } from '../../../models/School.js';
+import { prisma } from '../../../db/prisma.js';
+import { School, reserveReceiptSequence } from '../../../models/School.js';
 import { AUDIT_ACTIONS, recordAuditEvent } from '../../../services/audit.service.js';
 import { AppError } from '../../../utils/app-error.js';
 import { AcademicYear } from '../../academics/models/AcademicYear.js';
@@ -21,10 +20,6 @@ function schoolIdOf(reqOrContext) {
 
 function actorIdOf(reqOrContext) {
   return reqOrContext.user?.sub ?? reqOrContext.actorId;
-}
-
-function schoolObjectId(req) {
-  return new mongoose.Types.ObjectId(schoolIdOf(req).toString());
 }
 
 function serialize(doc) {
@@ -106,13 +101,11 @@ export async function ensureStudentFeeAccount(reqOrContext, studentId, options =
 
 export async function accountBalance(req, studentId) {
   const account = await ensureStudentFeeAccount(req, studentId);
-  const totals = await FeeLedgerEntry.aggregate([
-    { $match: { schoolId: account.schoolId, accountId: account._id } },
-    { $group: { _id: null, debit: { $sum: '$debit' }, credit: { $sum: '$credit' } } },
-  ]);
-  const debit = totals[0]?.debit ?? 0;
-  const credit = totals[0]?.credit ?? 0;
-  const rawBalance = debit - credit;
+  const { debit, credit } = await FeeLedgerEntry.sum(
+    { schoolId: account.schoolId, accountId: account._id },
+    ['debit', 'credit'],
+  );
+  const rawBalance = Math.round((debit - credit) * 100) / 100;
   return { account, debit, credit, rawBalance, outstandingBalance: Math.max(0, rawBalance) };
 }
 
@@ -268,11 +261,7 @@ export async function createCharge(req, data, context) {
 }
 
 async function nextReceipt(req, payment, context) {
-  const school = await School.findOneAndUpdate(
-    { _id: schoolIdOf(req) },
-    { $inc: { 'receiptSettings.nextSequence': 1 } },
-    { new: false },
-  );
+  const school = await reserveReceiptSequence(schoolIdOf(req));
   if (!school) throw new AppError('NOT_FOUND', 'School profile was not found.', 404);
   const settings = school.receiptSettings ?? {};
   const sequence = settings.nextSequence ?? 1;
@@ -453,15 +442,29 @@ export async function listAccounts(req) {
   const students = await Student.find({ schoolId: schoolIdOf(req), status: 'active' }).sort({
     admissionNumber: 1,
   });
+  const schoolId = schoolIdOf(req);
+  // Fetch every account and balance at once instead of querying per student.
+  const [existing, totals] = await Promise.all([
+    StudentFeeAccount.find({ schoolId }),
+    prisma.$queryRaw`
+      SELECT "accountId", SUM("debit")::float8 AS "debit", SUM("credit")::float8 AS "credit"
+      FROM "FeeLedgerEntry"
+      WHERE "schoolId" = ${schoolId}
+      GROUP BY "accountId"`,
+  ]);
+  const accountByStudent = new Map(existing.map((account) => [account.studentId, account]));
+  const totalsByAccount = new Map(totals.map((row) => [row.accountId, row]));
   const accounts = [];
   for (const target of students) {
-    const balance = await accountBalance(req, target._id);
+    const account =
+      accountByStudent.get(target._id) ?? (await ensureStudentFeeAccount(req, target._id));
+    const { debit, credit } = totalsByAccount.get(account._id) ?? { debit: 0, credit: 0 };
     accounts.push({
-      ...serialize(balance.account),
+      ...serialize(account),
       student: serialize(target),
-      debit: balance.debit,
-      credit: balance.credit,
-      outstandingBalance: balance.outstandingBalance,
+      debit,
+      credit,
+      outstandingBalance: Math.max(0, Math.round((debit - credit) * 100) / 100),
     });
   }
   return accounts;
@@ -493,31 +496,21 @@ export async function receipts(req) {
 export async function financeDashboard(req) {
   const start = new Date();
   start.setHours(0, 0, 0, 0);
-  const schoolId = schoolObjectId(req);
-  const todayPayments = await Payment.aggregate([
-    { $match: { schoolId, paidAt: { $gte: start } } },
-    { $group: { _id: null, total: { $sum: '$amount' } } },
-  ]);
-  const paymentTotals = await Payment.aggregate([
-    { $match: { schoolId } },
-    { $group: { _id: null, total: { $sum: '$amount' } } },
-  ]);
+  const schoolId = schoolIdOf(req);
+  const today = await Payment.sum({ schoolId, paidAt: { $gte: start } }, ['amount']);
+  const allTime = await Payment.sum({ schoolId }, ['amount']);
   const accounts = await listAccounts(req);
   return {
-    todaysCollections: todayPayments[0]?.total ?? 0,
-    totalCollections: paymentTotals[0]?.total ?? 0,
+    todaysCollections: today.amount,
+    totalCollections: allTime.amount,
     outstandingBalances: accounts.reduce((sum, account) => sum + account.outstandingBalance, 0),
     studentsWithBalances: accounts.filter((account) => account.outstandingBalance > 0).length,
-    paymentTrends: await Payment.aggregate([
-      { $match: { schoolId } },
-      {
-        $group: {
-          _id: { $dateToString: { format: '%Y-%m-%d', date: '$paidAt' } },
-          total: { $sum: '$amount' },
-        },
-      },
-      { $sort: { _id: 1 } },
-    ]),
+    paymentTrends: await prisma.$queryRaw`
+      SELECT to_char("paidAt", 'YYYY-MM-DD') AS "_id", SUM("amount")::float8 AS "total"
+      FROM "Payment"
+      WHERE "schoolId" = ${schoolId}
+      GROUP BY 1
+      ORDER BY 1`,
   };
 }
 

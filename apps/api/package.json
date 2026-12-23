@@ -9,15 +9,20 @@
     "lint": "eslint .",
     "test": "vitest run",
     "build": "NODE_ENV=test node -e \"import('./src/app.js').then(() => console.log('api build check passed'))\"",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
     "seed:super-admin": "node src/scripts/seed-super-admin.js",
     "seed:demo": "node src/scripts/seed-demo-data.js",
     "seed:demo:verify": "NODE_ENV=test node src/scripts/verify-demo-seed.js",
     "backup:create": "node src/scripts/backup-database.js",
     "backup:verify": "NODE_ENV=test node src/scripts/verify-backup.js --self-test",
     "restore:verify": "NODE_ENV=test node src/scripts/verify-restore.js --self-test",
-    "deploy:verify": "NODE_ENV=test node src/scripts/verify-deployment.js"
+    "deploy:verify": "NODE_ENV=test node src/scripts/verify-deployment.js",
+    "postinstall": "prisma generate",
+    "db:deploy": "prisma migrate deploy"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.3",
     "@ssms/shared": "file:../../packages/shared",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
@@ -27,15 +32,15 @@
     "express-rate-limit": "^7.4.0",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.5.3",
     "morgan": "^1.10.0",
+    "prisma": "^6.19.3",
     "zod": "^3.23.8"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "embedded-postgres": "17.6.0-beta.15",
     "eslint": "^10.0.1",
     "globals": "^15.9.0",
-    "mongodb-memory-server": "^10.3.0",
     "supertest": "^7.0.0",
     "vitest": "^4.1.10"
   }

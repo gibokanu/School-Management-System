@@ -1,4 +1,10 @@
-import { ROLES, SCHOOL_PROFILE, SECONDARY_CLASS_LEVELS, getCapabilitiesForRole } from '@ssms/shared';
+import {
+  ROLES,
+  SCHOOL_HOUSE_NAMES,
+  SCHOOL_PROFILE,
+  SECONDARY_CLASS_LEVELS,
+  getCapabilitiesForRole,
+} from '@ssms/shared';
 
 import { School } from '../models/School.js';
 import { User } from '../models/User.js';
@@ -21,7 +27,7 @@ import { Guardian } from '../modules/people/models/Guardian.js';
 import { Student } from '../modules/people/models/Student.js';
 import { ReportCard } from '../modules/reports/models/ReportCard.js';
 import { StudentResult } from '../modules/reports/models/StudentResult.js';
-import { connectMongo, disconnectMongo } from '../db/mongoose.js';
+import { connectDatabase, disconnectDatabase } from '../db/prisma.js';
 import { hashPassword } from '../utils/password.js';
 import { isCliEntrypoint } from './script-entrypoint.js';
 
@@ -88,12 +94,13 @@ function gradeFor(score) {
 }
 
 export async function seedDemoData() {
-  await connectMongo();
+  await connectDatabase();
   await resetDemoSchool();
   const school = await School.create({
     name: SCHOOL_PROFILE.name,
     code: schoolCode,
     normalizedCode: schoolCode,
+    logoUrl: '/images/crest.png',
     currency: SCHOOL_PROFILE.currency,
     defaultCurrency: SCHOOL_PROFILE.currency,
     phone: SCHOOL_PROFILE.phone,
@@ -284,6 +291,7 @@ export async function seedDemoData() {
         dateOfBirth: new Date(`${2009 + (index % 6)}-03-15`),
         classLevelId: classLevel._id,
         streamId: stream._id,
+        house: SCHOOL_HOUSE_NAMES[index % SCHOOL_HOUSE_NAMES.length],
         academicYearId: year._id,
         termId: terms[0]._id,
         guardianIds: [guardian._id],
@@ -486,10 +494,8 @@ export async function seedDemoData() {
       generatedBy: admin._id,
     });
   }
-  await School.updateOne(
-    { _id: school._id },
-    { $set: { 'receiptSettings.nextSequence': receiptSequence } },
-  );
+  school.receiptSettings.nextSequence = receiptSequence;
+  await school.save();
   return {
     school: school.name,
     users: 3,
@@ -506,7 +512,7 @@ export async function seedDemoData() {
 if (isCliEntrypoint(import.meta.url)) {
   seedDemoData()
     .then((result) => console.log(JSON.stringify(result, null, 2)))
-    .finally(disconnectMongo)
+    .finally(disconnectDatabase)
     .catch((error) => {
       console.error(error);
       process.exitCode = 1;

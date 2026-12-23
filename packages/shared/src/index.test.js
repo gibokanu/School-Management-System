@@ -7,6 +7,10 @@ import {
   ROLE_CAPABILITIES,
   ROLE_VALUES,
   ROLES,
+  SCHOOL_HOUSE_NAMES,
+  SCHOOL_HOUSES,
+  SCHOOL_PROFILE,
+  SCHOOL_TIMELINE,
   apiErrorSchema,
   apiSuccessSchema,
   getCapabilitiesForRole,
@@ -67,6 +71,20 @@ describe('shared constants and schemas', () => {
     expect(getCapabilitiesForRole(ROLES.SCHOOL_ADMIN)).toContain(CAPABILITIES.BACKUP_MANAGE);
     expect(getCapabilitiesForRole(ROLES.TEACHER)).toContain(CAPABILITIES.DASHBOARD_VIEW);
     expect(roleHasCapability(ROLES.TEACHER, CAPABILITIES.PAYMENT_RECORD)).toBe(false);
+  });
+
+  it('exposes the MBHS school profile, houses and heritage data', () => {
+    expect(SCHOOL_PROFILE.foundedYear).toBe(1874);
+    expect(SCHOOL_PROFILE.foundedDate).toBe('1874-04-06');
+    expect(SCHOOL_HOUSE_NAMES).toEqual(['Swindale', 'Valcacell', 'Alpha', 'Miezal']);
+    expect(SCHOOL_HOUSES.map((house) => house.color)).toEqual([
+      'Red',
+      'Blue',
+      'Yellow',
+      'Green',
+    ]);
+    expect(SCHOOL_TIMELINE[0].year).toBe('1871');
+    expect(SCHOOL_TIMELINE.at(-1).year).toBe('2024');
   });
 
   it('validates response envelopes', () => {

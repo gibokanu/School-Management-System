@@ -6,7 +6,8 @@
 | ---------------------- | -------- | ------------------------------------------------------------- |
 | `NODE_ENV`             | Yes      | `production`, `development` or `test`.                        |
 | `PORT`                 | Yes      | API listening port.                                           |
-| `MONGODB_URI`          | Yes      | MongoDB connection string.                                    |
+| `DATABASE_URL`         | Yes      | PostgreSQL connection string. Use the pooled URL on Neon.     |
+| `DIRECT_URL`           | Yes      | Direct (unpooled) PostgreSQL URL, used by migrations.         |
 | `JWT_ACCESS_SECRET`    | Yes      | Access-token signing secret. Use a strong unique secret.      |
 | `JWT_REFRESH_SECRET`   | Yes      | Refresh-token signing secret. Must differ from access secret. |
 | `JWT_ACCESS_TTL`       | Yes      | Access token lifetime, default `15m`.                         |

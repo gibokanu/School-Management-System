@@ -53,7 +53,9 @@ export async function updateCurrentSchool({ req, data, context }) {
   validateReceiptSettings(data.receiptSettings);
   const before = sanitizeSchool(school);
 
-  Object.assign(school, data);
+  // Merge, so a partial update cannot reset the receipt sequence.
+  const receiptSettings = { ...school.receiptSettings, ...data.receiptSettings };
+  Object.assign(school, data, { receiptSettings });
   if (data.currency) school.defaultCurrency = data.currency;
   if (data.code) school.normalizedCode = data.code.trim().toUpperCase();
   await school.save();

@@ -39,6 +39,12 @@ export function StudentRecordsPage() {
                 <dt>Status</dt>
                 <dd>{student.status}</dd>
               </div>
+              {student.house ? (
+                <div>
+                  <dt>House</dt>
+                  <dd>{student.house} House</dd>
+                </div>
+              ) : null}
               <div>
                 <dt>Guardians</dt>
                 <dd>{student.guardianIds?.length ?? 0}</dd>

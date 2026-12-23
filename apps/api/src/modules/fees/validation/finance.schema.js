@@ -1,7 +1,7 @@
 import { CURRENCY_VALUES } from '@ssms/shared';
 import { z } from 'zod';
 
-const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Expected a valid MongoDB ObjectId.');
+const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Expected a valid record id.');
 const money = z.coerce.number().min(0);
 
 export const feeStructureSchema = z.object({

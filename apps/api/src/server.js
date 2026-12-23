@@ -1,6 +1,6 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
-import { connectMongo, disconnectMongo } from './db/mongoose.js';
+import { connectDatabase, disconnectDatabase } from './db/prisma.js';
 import { logger } from './utils/logger.js';
 
 const app = createApp();
@@ -21,7 +21,7 @@ function startupDiagnostics() {
 
 async function start() {
   logger.info('startup_diagnostics', startupDiagnostics());
-  await connectMongo();
+  await connectDatabase();
 
   const server = app.listen(env.PORT, () => {
     logger.info('api_started', startupDiagnostics());
@@ -30,7 +30,7 @@ async function start() {
   const shutdown = async (signal) => {
     logger.info('shutdown_started', { signal });
     server.close(async () => {
-      await disconnectMongo();
+      await disconnectDatabase();
       logger.info('shutdown_complete');
       process.exit(0);
     });

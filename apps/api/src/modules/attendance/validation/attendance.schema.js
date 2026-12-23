@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Expected a valid MongoDB ObjectId.');
+const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Expected a valid record id.');
 const status = z.enum(['present', 'absent', 'late', 'excused', 'sick']);
 
 export const attendanceListSchema = z.object({

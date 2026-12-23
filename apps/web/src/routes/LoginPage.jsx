@@ -47,9 +47,11 @@ export function LoginPage() {
   return (
     <main className="auth-layout">
       <aside className="auth-hero">
-        <p className="auth-hero__mark" aria-hidden="true">
-          MB
-        </p>
+        <img
+          className="auth-hero__crest"
+          src="/images/crest.png"
+          alt="Methodist Boys' High School crest"
+        />
         <p className="auth-hero__kicker">{SCHOOL_PROFILE.shortName}</p>
         <h2>{SCHOOL_PROFILE.name}</h2>
         <p>{SCHOOL_PROFILE.addressLine}</p>

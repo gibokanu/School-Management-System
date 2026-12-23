@@ -31,9 +31,7 @@ export function Sidebar() {
   return (
     <aside className="sidebar" aria-label="Main navigation">
       <div className="sidebar__brand">
-        <div className="sidebar__mark" aria-hidden="true">
-          MB
-        </div>
+        <img className="sidebar__crest" src="/images/crest.png" alt="" aria-hidden="true" />
         <div>
           <div className="sidebar__name">{SCHOOL_PROFILE.shortName}</div>
           <p className="sidebar__tagline">{SCHOOL_PROFILE.motto}</p>
@@ -44,6 +42,7 @@ export function Sidebar() {
           <Item to="/" end>
             Dashboard
           </Item>
+          <Item to="/our-school">Our School &amp; Old Boys</Item>
         </Group>
         <Group title="People">
           {can('user:read') ? <Item to="/users">Users</Item> : null}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "Neon": {
+      "type": "http",
+      "url": "https://mcp.neon.tech/mcp?projectId=aged-scene-00256738&category=branches&category=endpoints&category=schema&category=querying&category=docs"
+    }
+  }
+}

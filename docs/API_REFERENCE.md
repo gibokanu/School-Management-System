@@ -16,7 +16,7 @@ Base URL: `/api/v1`
 | Method | Path            | Purpose                                      |
 | ------ | --------------- | -------------------------------------------- |
 | `GET`  | `/health`       | Liveness check.                              |
-| `GET`  | `/readiness`    | Readiness check including MongoDB.           |
+| `GET`  | `/readiness`    | Readiness check including the database.      |
 | `POST` | `/auth/login`   | Sign in.                                     |
 | `POST` | `/auth/refresh` | Rotate refresh token and issue access token. |
 

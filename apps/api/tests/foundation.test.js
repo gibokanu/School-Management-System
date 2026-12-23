@@ -1,10 +1,9 @@
 import { CAPABILITIES, ROLES, getCapabilitiesForRole } from '@ssms/shared';
-import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
+import { disconnectDatabase } from '../src/db/prisma.js';
 import { createApp } from '../src/app.js';
 import { validateEnv } from '../src/config/env.js';
 import { AuditLog } from '../src/models/AuditLog.js';
@@ -17,7 +16,6 @@ import { comparePassword, hashPassword } from '../src/utils/password.js';
 import { signAccessToken, verifyAccessToken } from '../src/utils/jwt.js';
 import { errorResponse, validationErrorResponse } from '../src/utils/responses.js';
 
-let mongo;
 const app = createApp();
 
 async function createSchool() {
@@ -55,9 +53,6 @@ function refreshTokenFrom(response) {
 }
 
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
-  await Promise.all([School.init(), User.init(), RefreshToken.init(), AuditLog.init()]);
 });
 
 beforeEach(async () => {
@@ -70,8 +65,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-  await mongoose.disconnect();
-  await mongo.stop();
+  await disconnectDatabase();
 });
 
 describe('api foundation and auth', () => {
@@ -86,7 +80,7 @@ describe('api foundation and auth', () => {
     const response = await request(app).get('/api/v1/readiness');
     expect(response.status).toBe(200);
     expect(response.body.data.status).toBe('ready');
-    expect(response.body.data.checks.mongo).toBe(true);
+    expect(response.body.data.checks.database).toBe(true);
   });
 
   it('environment validation rejects missing required variables', () => {

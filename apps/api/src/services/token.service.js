@@ -28,6 +28,8 @@ export async function issueRefreshToken({
   const now = new Date();
   const expiresAt = new Date(now.getTime() + durationToMs(env.JWT_REFRESH_TTL));
 
+  // Expired sessions are useless; clear them as new ones are issued.
+  await RefreshToken.deleteMany({ expiresAt: { $lt: now } });
   await RefreshToken.create({
     schoolId: objectIdOf(user.schoolId),
     userId: user._id,

@@ -1,9 +1,8 @@
 import { ROLES, getCapabilitiesForRole } from '@ssms/shared';
-import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
+import { disconnectDatabase } from '../src/db/prisma.js';
 import { createApp } from '../src/app.js';
 import { School } from '../src/models/School.js';
 import { User } from '../src/models/User.js';
@@ -17,7 +16,6 @@ import { Term } from '../src/modules/academics/models/Term.js';
 import { AuditLog } from '../src/models/AuditLog.js';
 import { hashPassword } from '../src/utils/password.js';
 
-let mongo;
 const app = createApp();
 
 async function createSchool(code = 'JDSS') {
@@ -48,20 +46,6 @@ function bearer(token) {
 }
 
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
-  await Promise.all([
-    School.init(),
-    User.init(),
-    AcademicYear.init(),
-    Term.init(),
-    ClassLevel.init(),
-    Stream.init(),
-    Subject.init(),
-    GradingScale.init(),
-    AssessmentConfiguration.init(),
-    AuditLog.init(),
-  ]);
 });
 
 beforeEach(async () => {
@@ -80,8 +64,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-  await mongoose.disconnect();
-  await mongo.stop();
+  await disconnectDatabase();
 });
 
 describe('school and academic setup', () => {

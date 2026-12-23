@@ -1,9 +1,9 @@
 # Methodist Boys' High School
 
-[![Release](https://img.shields.io/badge/release-v1.0.0--rc1-blue)](https://github.com/Jur815/School-Management-System/releases/tag/v1.0.0-rc1)
+[![Release](https://img.shields.io/badge/release-v1.0.0--rc1-blue)](https://github.com/gibokanu/School-Management-System/releases/tag/v1.0.0-rc1)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.22.0-339933)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/react-19.2.7-61dafb)](https://react.dev/)
-[![MongoDB](https://img.shields.io/badge/database-MongoDB-47A248)](https://www.mongodb.com/)
+[![PostgreSQL](https://img.shields.io/badge/database-PostgreSQL-4169E1)](https://www.postgresql.org/)
 [![Tests](https://img.shields.io/badge/tests-104%20passing-brightgreen)](#testing)
 [![License](https://img.shields.io/badge/license-pending-lightgrey)](#license)
 
@@ -18,6 +18,7 @@ The school runs Junior Secondary (JSS 1 to JSS 3) and Senior Secondary (SSS 1 to
 ## Key Features
 
 - School profile setup, receipt settings, report-card settings, academic settings, and feature flags
+- School identity in the app: crest branding on login/sidebar, student houses (Swindale, Valcacell, Alpha, Miezal), and an **Our School & Old Boys** page with history, crest symbolism, houses, the school song and Old Boys' associations worldwide (see [School Profile](./docs/SCHOOL_PROFILE.md))
 - Academic years, terms, JSS 1 to SSS 3, classes, streams, subjects, grading scales, and assessment configurations
 - Student admissions, student records, guardians, user/staff access, and school-scoped records
 - Daily attendance registers, class/stream attendance, corrections, summaries, and attendance percentages
@@ -42,9 +43,9 @@ Express API
         v
 Business Modules
         |
-        | Mongoose models and indexes
+        | Model layer over Prisma
         v
-MongoDB
+PostgreSQL (Neon)
 ```
 
 The repository uses a modular monolith architecture. Backend domains are separated by module while sharing authentication, RBAC, audit logging, environment validation, response envelopes, and database connection utilities.
@@ -54,12 +55,12 @@ The repository uses a modular monolith architecture. Backend domains are separat
 | Layer          | Technology                                                         |
 | -------------- | ------------------------------------------------------------------ |
 | Frontend       | React 19, Vite 8, React Router 8, TanStack Query                   |
-| Backend        | Node.js, Express, Mongoose                                         |
-| Database       | MongoDB                                                            |
+| Backend        | Node.js, Express, Prisma 6                                         |
+| Database       | PostgreSQL (hosted on Neon)                                        |
 | Authentication | JWT access tokens, opaque refresh tokens, HTTP-only refresh cookie |
 | Authorization  | Role-based access control with shared capabilities                 |
 | Validation     | Zod                                                                |
-| Testing        | Vitest, Supertest, Testing Library, MongoDB Memory Server          |
+| Testing        | Vitest, Supertest, Testing Library, embedded PostgreSQL            |
 | Tooling        | npm workspaces, ESLint, Prettier                                   |
 
 ## Screenshots
@@ -173,16 +174,18 @@ Backend middleware is the enforcement source. Frontend visibility is for usabili
 
 - Node.js `>=22.22.0`
 - npm
-- MongoDB database
+- PostgreSQL 15 or newer (for example a Neon project)
 
 ### Local Setup
 
 ```bash
-git clone https://github.com/Jur815/School-Management-System.git
+git clone https://github.com/gibokanu/School-Management-System.git
 cd School-Management-System
 npm install
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
+# Set DATABASE_URL and DIRECT_URL in apps/api/.env, then create the tables:
+npm run db:deploy --workspace apps/api
 npm run dev
 ```
 
@@ -214,7 +217,8 @@ Core API variables:
 
 - `NODE_ENV`
 - `PORT`
-- `MONGODB_URI`
+- `DATABASE_URL`
+- `DIRECT_URL`
 - `JWT_ACCESS_SECRET`
 - `JWT_REFRESH_SECRET`
 - `CLIENT_URL`
@@ -236,7 +240,7 @@ See [.env.example](./.env.example), [apps/api/.env.example](./apps/api/.env.exam
 ```text
 .
 ├── apps
-│   ├── api                 # Express API, Mongoose models, services, scripts, tests
+│   ├── api                 # Express API, Prisma schema, services, scripts, tests
 │   └── web                 # React + Vite frontend
 ├── docs                    # Deployment, operations, API, backup/recovery and user guides
 ├── packages
@@ -248,6 +252,7 @@ See [.env.example](./.env.example), [apps/api/.env.example](./apps/api/.env.exam
 
 Important docs:
 
+- [School Profile — history, crest, houses, song, Old Boys](./docs/SCHOOL_PROFILE.md)
 - [Deployment Guide](./docs/DEPLOYMENT_GUIDE.md)
 - [Backup & Recovery Guide](./docs/BACKUP_RECOVERY_GUIDE.md)
 - [Production Operations Guide](./docs/PRODUCTION_OPERATIONS_GUIDE.md)
@@ -257,7 +262,7 @@ Important docs:
 
 ## Database Schema Overview
 
-The database is school-scoped and uses Mongoose models with indexes for uniqueness, workflow lookup, and operational reporting.
+The database is school-scoped and is defined in `apps/api/prisma/schema.prisma`, with changes applied through `apps/api/prisma/migrations`. Rules Prisma cannot express, such as one active academic year per school, are SQL constraints in those migrations. Money is stored as exact decimals.
 
 Major model groups:
 
@@ -285,7 +290,7 @@ The recommended production architecture is:
 
 - Static React/Vite web deployment
 - Node.js/Express API deployment
-- MongoDB Atlas or managed MongoDB database
+- Neon or another managed PostgreSQL database
 - Secured backup directory or mounted storage
 - External uptime monitoring for health/readiness endpoints
 
@@ -319,6 +324,8 @@ npm run restore:verify
 Production restore requires explicit operator confirmation. See [docs/BACKUP_RECOVERY_GUIDE.md](./docs/BACKUP_RECOVERY_GUIDE.md).
 
 ## Testing
+
+API tests start a throwaway local PostgreSQL server and refuse to run against a hosted database.
 
 Run the full quality gate:
 
@@ -370,8 +377,8 @@ This project is currently in Release Candidate status. Before contributing:
 
 No license file has been committed yet. Until a license is added, all rights are reserved by the project owner.
 
-## Author
+## Repository
 
-Configured for Methodist Boys' High School, Kissy Mess Mess, Freetown, Sierra Leone. Created by Peter Jur, with implementation support from Codex.
+Configured for Methodist Boys' High School, Kissy Mess Mess, Freetown, Sierra Leone.
 
-Repository: [github.com/Jur815/School-Management-System](https://github.com/Jur815/School-Management-System)
+Repository: [github.com/gibokanu/School-Management-System](https://github.com/gibokanu/School-Management-System)

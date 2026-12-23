@@ -350,12 +350,25 @@ export const SCHOOL_PROFILE = Object.freeze({
   name: "Methodist Boys' High School",
   shortName: 'MBHS',
   code: 'MBHS',
+  formerName: "Wesleyan Methodist Boys' High School",
   motto: 'Laboramus Exspectantes',
   mottoMeaning: 'We labour expecting',
+  foundedYear: 1874,
+  foundedDate: '1874-04-06',
+  founder: 'Rev. Benjamin Tregaskis',
+  firstPrincipal: 'Rev. Joseph Claudius May',
   phone: '+23276563304',
+  officePhone: '+232 263 311',
   email: 'info@mbhs.org.sl',
   currency: 'SLE',
   addressLine: 'Kissy Mess Mess, Freetown, Sierra Leone',
+  postalAddress: 'P.O. Box 113, Freetown, Sierra Leone',
+  officeHours:
+    'School office: 8:00am-4:00pm during term time, 9:00am-3:00pm during school holidays',
+  sections: Object.freeze([
+    'Intermediate School (JSS 1 to JSS 3)',
+    'Senior School (SSS 1 to SSS 3)',
+  ]),
   location: Object.freeze({
     state: 'Western Area',
     county: 'Western Area Urban',
@@ -364,6 +377,185 @@ export const SCHOOL_PROFILE = Object.freeze({
     landmark: 'P.O. Box 113, Freetown',
   }),
 });
+
+export const SCHOOL_HOUSES = Object.freeze([
+  Object.freeze({
+    name: 'Swindale',
+    color: 'Red',
+    hex: '#C8102E',
+    motto: 'We lead others follow',
+  }),
+  Object.freeze({
+    name: 'Valcacell',
+    color: 'Blue',
+    hex: '#1B4F9C',
+    motto: 'Victory is our aim',
+  }),
+  Object.freeze({
+    name: 'Alpha',
+    color: 'Yellow',
+    hex: '#E8A812',
+    motto: 'With God all things are possible',
+  }),
+  Object.freeze({
+    name: 'Miezal',
+    color: 'Green',
+    hex: '#1E7A46',
+    motto: 'In God we trust',
+  }),
+]);
+
+export const SCHOOL_HOUSE_NAMES = Object.freeze(SCHOOL_HOUSES.map((house) => house.name));
+
+export const CREST_SYMBOLISM = Object.freeze([
+  Object.freeze({
+    symbol: 'Lion',
+    meaning:
+      'The lion at the top of the shield signifies the Lion Mountains, the hills overlooking Freetown, the capital city in which the school was founded.',
+  }),
+  Object.freeze({
+    symbol: 'Shield',
+    meaning:
+      'The shield on which the symbols rest signifies that students of this renowned institution should not be afraid to go ever forward in life.',
+  }),
+  Object.freeze({
+    symbol: 'Eagle',
+    meaning: 'The eagle signifies that current and former students should always aim and soar high.',
+  }),
+  Object.freeze({
+    symbol: 'Palm tree',
+    meaning: "The palm tree symbolizes the country's natural resources.",
+  }),
+  Object.freeze({
+    symbol: "The founder's 'II' sign",
+    meaning: 'The II sign is the symbol of the founder, Benjamin Tregaskis.',
+  }),
+  Object.freeze({
+    symbol: 'Cross',
+    meaning: 'The cross symbolizes the Methodist denomination of the school.',
+  }),
+  Object.freeze({
+    symbol: 'Motto scroll',
+    meaning:
+      'The scroll at the bottom contains the school motto, "Laboramus Exspectantes" - Latin for "We labour expecting".',
+  }),
+]);
+
+export const SCHOOL_TIMELINE = Object.freeze([
+  Object.freeze({
+    year: '1871',
+    event:
+      'Rev. Benjamin Tregaskis, Wesleyan Mission superintendent, buys a house at Falconbridge Battery, Freetown, for the proposed denominational school.',
+  }),
+  Object.freeze({
+    year: '1874',
+    event:
+      "The Wesleyan Methodist Boys' High School opens at 7:00am on Monday 6 April 1874 with eight foundation pupils. Rev. Joseph Claudius May is appointed first Principal and serves for 28 years until his death on 4 September 1902.",
+  }),
+  Object.freeze({
+    year: '1880',
+    event:
+      "The Methodist Girls' High School is established by James Taylor under the auspices of the Wesleyan Society, the sister school to MBHS.",
+  }),
+  Object.freeze({
+    year: '1885',
+    event:
+      "MBHS becomes the first school in Freetown to have a marching band. The band debuts during the school's thanksgiving celebrations, leading the procession to church and back to the school grounds.",
+  }),
+  Object.freeze({
+    year: '1960',
+    event:
+      'The school moves from Soldier Street to its present site at Kissy Mess Mess in the east end of Freetown, where the current buildings were erected in the 1960s.',
+  }),
+  Object.freeze({
+    year: '2024',
+    event:
+      "The school celebrates its 150th anniversary (sesquicentennial) in March 2024. On 6 September 2024 the Old Boys unveil the new 18-classroom Matthew Dingie Building, allowing the school to return to a single-shift system.",
+  }),
+]);
+
+export const SCHOOL_SONG = Object.freeze([
+  Object.freeze({
+    title: 'Chorus',
+    lines: Object.freeze([
+      'Pass the motto round, boys, and to it be true,',
+      'Laboramus Exspectantes',
+      'Laboramus Exspectantes',
+      'Pass the motto round, boys, and to it be true.',
+    ]),
+  }),
+  Object.freeze({
+    title: 'Verse 1',
+    lines: Object.freeze([
+      'We are young and tender and our hearts are gay,',
+      'Let us follow ever what the sages say.',
+      'Pass the motto round, boys, and to it be true,',
+      'Laboramus Exspectantes',
+      'Laboramus Exspectantes',
+      'Pass the motto round, boys, and to it be true.',
+    ]),
+  }),
+  Object.freeze({
+    title: 'Verse 2',
+    lines: Object.freeze([
+      'Life is big before us and our prospects bright,',
+      'What should make us anxious if we do the right?',
+      'Pass the motto round, boys, and to it be true,',
+      'Laboramus Exspectantes',
+      'Laboramus Exspectantes',
+      'Pass the motto round, boys, and to it be true.',
+    ]),
+  }),
+  Object.freeze({
+    title: 'Verse 3',
+    lines: Object.freeze([
+      'Old boys of our Nursery, in the common name,',
+      'Let us lift our country to the height of fame.',
+      'Pass the motto round, boys, and to it be true,',
+      'Laboramus Exspectantes',
+      'Laboramus Exspectantes',
+      'Pass the motto round, boys, and to it be true.',
+    ]),
+  }),
+  Object.freeze({
+    title: 'Verse 4',
+    lines: Object.freeze([
+      'Long may be the tilling and the sowing late,',
+      'But the fruit will ripen, if we toil and wait.',
+      'Pass the motto round, boys, and to it be true,',
+      'Laboramus Exspectantes',
+      'Laboramus Exspectantes',
+      'Pass the motto round, boys, and to it be true.',
+    ]),
+  }),
+]);
+
+export const OLD_BOYS_CHAPTERS = Object.freeze([
+  Object.freeze({
+    name: 'Old Methodians Association (Freetown)',
+    location: 'Main Regent Road, Imatt, Freetown, Sierra Leone',
+    note: 'Home chapter in Sierra Leone, coordinating Old Boys\' projects at Kissy Mess Mess.',
+    url: 'http://www.mbhs.com/',
+  }),
+  Object.freeze({
+    name: "Methodist Boys' High School Old Boys' Association UK",
+    location: 'London, United Kingdom',
+    note: 'UK branch of the global Old Boys network. Meets on the third Sunday of each month at The Lambeth Mission, 3-5 Lambeth Road, London SE1 7DQ at 4:00pm.',
+    url: 'https://www.mbhs.edu.sl/',
+  }),
+  Object.freeze({
+    name: "Methodist Boys' High School Alumni Association Texas",
+    location: 'Texas, United States of America',
+    note: 'US 501(c)(3) alumni chapter supporting the rebuilding of the alma mater through financial and moral support.',
+    url: 'https://mbhsalumniassociationtx.org/',
+  }),
+  Object.freeze({
+    name: 'MBHS Old Boys USA Chapters',
+    location: 'Washington DC Metro, Georgia, and New York/New Jersey, USA',
+    note: 'United States chapters working with the Freetown and UK associations under the MBHS Global Network Initiative.',
+    url: 'http://www.mbhsobauk.com/index.php/about-us/',
+  }),
+]);
 
 export const CURRENCIES = Object.freeze({
   SLE: 'SLE',
